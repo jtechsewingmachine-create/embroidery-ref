@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Toolkit test artwork (drawn for this project): 60 x 60 mm. Fill disc, 3 mm satin ring, 5 mm satin bar, thin running detail. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="60mm" viewBox="0 0 60 60">
+  <circle cx="30" cy="30" r="24" style="fill:#1f5fa8;stroke:none"/>
+  <circle cx="30" cy="30" r="26" style="fill:none;stroke:#f2c400;stroke-width:3"/>
+  <path d="M 14 30 L 46 30" style="fill:none;stroke:#ffffff;stroke-width:5"/>
+  <path d="M 20 40 Q 30 48 40 40" style="fill:none;stroke:#ffffff;stroke-width:0.5"/>
+</svg>

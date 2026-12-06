@@ -1,0 +1,66 @@
+{
+  "_about": "Starting values from the Knowledge Base (Claude Doc), 6 Dec 2026. Every value is a starting point until Segment 3 calibration; stitch-test IDs in _notes.",
+  "machine": {
+    "c01_trim_jumps": 3,
+    "c78_min_stitch_mm": 0.5,
+    "dst_max_record_mm": 12.1,
+    "needles": 12,
+    "_notes": "Factory defaults from the BECS-A15 manual p.116-119; owner to confirm current controller values."
+  },
+  "document": {
+    "min_stitch_len_mm": 0.6,
+    "collapse_len_mm": 3,
+    "_notes": "0.6 not 0.5: DST stores 0.1 mm steps per axis, so a 0.5 mm stitch can round to 0.45 mm and be dropped by C78 (test, 6 Dec 2026)."
+  },
+  "running": {
+    "length_mm": 2.5,
+    "bean_from_width_mm": 0.8,
+    "_notes": "Strokes narrower than satin.min_width_mm become running stitch; from bean_from_width_mm up they become bean (triple)."
+  },
+  "satin": {
+    "min_width_mm": 1.5,
+    "spacing_mm": 0.4,
+    "split_mm": 7,
+    "max_width_mm": 10,
+    "center_walk_below_mm": 2,
+    "contour_below_mm": 4,
+    "_notes": "Min width S-03; underlay breakpoints S-04: under 2 mm centre walk, 2-4 mm contour, over 4 mm contour + zigzag."
+  },
+  "fill": {
+    "row_spacing_mm": 0.25,
+    "max_stitch_mm": 4.0,
+    "underlay_inset_mm": 0.5,
+    "_notes": "Row spacing S-01 (Ink/Stitch adjacent-row convention)."
+  },
+  "fabrics": {
+    "woven": {
+      "pull_comp_mm": 0.2,
+      "_source": "Wilcom pull comp table: drills, cotton"
+    },
+    "twill": {
+      "pull_comp_mm": 0.2,
+      "_source": "Wilcom: drills, cotton"
+    },
+    "jersey": {
+      "pull_comp_mm": 0.35,
+      "_source": "Wilcom: T-shirt"
+    },
+    "pique": {
+      "pull_comp_mm": 0.35,
+      "_source": "No sourced value; uses jersey (knit). S-06"
+    },
+    "fleece": {
+      "pull_comp_mm": 0.4,
+      "_source": "Wilcom: fleece, jumper"
+    },
+    "sweatshirt": {
+      "pull_comp_mm": 0.24,
+      "_source": "Impressions 0.22-0.26 mm (conflicts with Wilcom 0.40). S-05"
+    }
+  },
+  "locks": {
+    "type": "back_forth",
+    "scale_mm": 0.7,
+    "_notes": "Ink/Stitch's default half-stitch tack can be 0.2-0.3 mm at satin starts, which C78 drops. Back-and-forth at 0.7 mm matches the controller's own lock length (C21, D48). S-10."
+  }
+}

@@ -1,0 +1,108 @@
+"""Tests for toolkit/digitise.py. Run: python -m pytest toolkit -q
+The last test runs Ink/Stitch and is skipped when its binary is not installed."""
+import os
+import xml.etree.ElementTree as ET
+
+import pyembroidery as pe
+import pytest
+
+import digitise as d
+
+ART = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace"
+ width="100mm" height="100mm" viewBox="0 0 100 100">
+ <rect id="fill" x="10" y="10" width="30" height="30" style="fill:#c00"/>
+ <path id="thin" d="M 0 50 L 50 50" style="fill:none;stroke:#000;stroke-width:0.5"/>
+ <path id="bean" d="M 0 55 L 50 55" style="fill:none;stroke:#000;stroke-width:1"/>
+ <path id="narrow" d="M 0 60 L 50 60" style="fill:none;stroke:#000;stroke-width:1.8"/>
+ <path id="mid" d="M 0 65 L 50 65" style="fill:none;stroke:#000;stroke-width:3"/>
+ <g style="stroke:#000;fill:none"><path id="wide" d="M 0 75 L 50 75" stroke-width="5"/></g>
+ <circle id="both" cx="80" cy="80" r="10" style="fill:#0c0;stroke:#000;stroke-width:2"/>
+ <path id="done" d="M 0 90 L 50 90" style="fill:none;stroke:#000;stroke-width:3" inkstitch:satin_column="True"/>
+</svg>"""
+
+
+def params(tree, el_id):
+    el = tree.getroot().find(f".//*[@id='{el_id}']")
+    return {k[len(d.IS):]: v for k, v in el.attrib.items() if k.startswith(d.IS)}
+
+
+@pytest.fixture
+def tree():
+    t = ET.ElementTree(ET.fromstring(ART))
+    d.apply_profile(t, "jersey")
+    return t
+
+
+def test_fill_gets_profile_and_fabric_pull_comp(tree):
+    p = params(tree, "fill")
+    assert p["row_spacing_mm"] == "0.25" and p["fill_underlay_inset_mm"] == "0.5"
+    assert p["pull_compensation_mm"] == "0.35"  # jersey
+
+
+def test_stroke_width_picks_stitch_type_and_underlay(tree):
+    assert params(tree, "thin")["bean_stitch_repeats"] == "0"
+    assert params(tree, "bean")["bean_stitch_repeats"] == "1"
+    narrow, mid, wide = params(tree, "narrow"), params(tree, "mid"), params(tree, "wide")
+    assert narrow["satin_column"] == "True" and "center_walk_underlay" in narrow and "contour_underlay" not in narrow
+    assert "contour_underlay" in mid and "zigzag_underlay" not in mid
+    assert "contour_underlay" in wide and "zigzag_underlay" in wide  # stroke-width inherited from group style
+    assert wide["max_stitch_length_mm"] == "7"
+
+
+def test_fill_plus_stroke_is_split_and_digitised_shapes_are_left_alone(tree):
+    circles = tree.getroot().findall(d.SVG + "circle")
+    assert len(circles) == 2
+    assert "row_spacing_mm" in params(tree, "both") and "stroke:none" in circles[0].get("style")
+    assert circles[1].get(d.IS + "satin_column") == "True"
+    assert params(tree, "done") == {"satin_column": "True"}
+
+
+def test_document_metadata(tree):
+    meta = tree.getroot().find(d.SVG + "metadata")
+    assert meta.find(d.IS + "min_stitch_len_mm").text == "0.6"
+    assert meta.find(d.IS + "min_satin_stroke_width_mm").text == "1.5"
+
+
+def pattern(cmds):
+    p = pe.EmbPattern()
+    for i, c in enumerate(cmds):
+        p.add_stitch_absolute(c, i * 20, 0)
+    return p
+
+
+def test_add_trims_only_where_missing():
+    S, J, T = pe.STITCH, pe.JUMP, pe.TRIM
+    fixed, added = d.add_trims(pattern([S, S, J, J, S, S, T, J, S, pe.END]))
+    cmds = [s[2] & pe.COMMAND_MASK for s in fixed.stitches]
+    assert added == 1 and cmds == [S, S, T, J, J, S, S, T, J, S, pe.END]
+
+
+def test_check_flags_short_stitches_and_hoop():
+    p = pe.EmbPattern()
+    for x in [*range(0, 220, 20), 203, *range(223, 383, 20), 1363]:  # 0.3 mm stitch mid-run, then a 98 mm one
+        p.add_stitch_absolute(pe.STITCH, x, 0)
+    p.add_stitch_absolute(pe.TRIM, 1363, 0)
+    p.add_stitch_absolute(pe.STITCH, 1366, 0)  # 0.3 mm tie stitch next to a trim: covered by machine locks
+    facts, problems = d.check(p, hoop="90x90")
+    assert facts["longest_stitch_mm"] == 100.0 and facts["short_tie_stitches"] == 0
+    assert any("inside sewing runs" in m for m in problems) and any("does not fit" in m for m in problems)
+
+
+@pytest.mark.skipif(not os.path.exists(d.INKSTITCH), reason="Ink/Stitch binary not installed")
+def test_text_end_to_end(tmp_path):
+    d.main(["text", "AB", "--height", "10", "-o", str(tmp_path / "ab")])
+    body = (tmp_path / "ab.dst").read_bytes()[512:]
+    runs, n, sewing = [], 0, False
+    for i in range(0, len(body), 3):
+        is_jump = (body[i + 2] & 0xC0) == 0x80
+        sewing = sewing or (body[i + 2] & 0xC0) == 0 and body[i:i + 2] != b"\0\0"
+        if not sewing:
+            continue  # the move from the origin to the first stitch is not a trim
+        if is_jump:
+            n += 1
+        elif n:
+            runs.append(n)
+            n = 0
+    assert runs and min(runs) >= d.PROFILE["machine"]["c01_trim_jumps"]  # every move is a trim
+    facts, problems = d.check(pe.read(str(tmp_path / "ab.dst")))
+    assert problems == [] and abs(float(facts["size_mm"].split(" x ")[1]) - 10) < 0.5
