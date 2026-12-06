@@ -34,8 +34,8 @@ into a machine-ready DST file for our Champion 12-needle embroidery machine, at 
 ## Segments
 
 0. Setup: done (6 Dec 2026)
-1. Research: Knowledge Base v1 with sources, Audit Log started  <- NEXT
-2. Toolkit v1: artwork in, DST and preview out, built on open-source engines (Ink/Stitch, pyembroidery)
+1. Research: Knowledge Base v1 with sources, Audit Log started: done 6 Dec 2026, awaiting owner review
+2. Toolkit v1: artwork in, DST and preview out, built on open-source engines (Ink/Stitch, pyembroidery)  <- NEXT (after owner approves Segment 1)
 3. Calibration: density and underlay swatches stitched on our usual fabrics
 4. Pilot designs: text, logo, border, then sketch and photo inputs
 5. Workflow and live: customer Q&A form, runbook, first real orders
@@ -53,15 +53,21 @@ Each segment ends at a gate described in the Plan tab.
 | Stitch length range | 0.1 mm to 12.7 mm | p.6 |
 | Memory | 800 designs, 100 million stitches | p.6 |
 | Common frame sizes listed | 550x375 mm (range 430x260), 290x290 (230x230), 200 (150), 150 (100), 120 (90), 90 (40) | p.135 |
+| Trim trigger (C01) | Trims after 3 consecutive jumps (default); DST trims are jump runs | p.119 |
+| Short-stitch filter (C77/C78) | Stitches under 0.5 mm are dropped (default) | p.116 |
+| Machine lock stitches (C20 etc.) | 2 x 0.7 mm before and 2 x 0.6 mm after every trim | p.119-120 |
+
+More digitising-relevant parameters with pages: `notes/becs-a15-manual-facts.md`.
 
 Useful manual pages: basic embroidery procedure p.15, colour-change order p.33-35,
 frame selection and origin p.63-65, automatic position limits p.130, quick guide p.136-137,
 brake adjustment (must do on a new machine) p.40.
 
 Open questions: which hoops the owner has (inside sizes in mm); whether the machine has a sequin device;
-the 3 to 5 fabrics customers bring most often.
+the 3 to 5 fabrics customers bring most often; what C80 "Auto Jump Stitch Len" does (manual is silent);
+whether the controller accepts a DST with the extended header (thread colours).
 
-## Decisions so far (copy into the Audit Log tab when Segment 1 starts)
+## Decisions so far (copied into the Audit Log as A-001 to A-005 on 6 Dec 2026; the Audit Log is now the record)
 
 | Date | Decision | Why |
 | --- | --- | --- |
@@ -75,4 +81,15 @@ the 3 to 5 fabrics customers bring most often.
 
 - `CLAUDE.md`: this handoff
 - `tools/dst_inspect.py`: prints a DST file's stats and renders a preview PNG
-- `samples/reference/`: real DST files from outside digitisers, kept for study
+- `tools/dst_trim_check.py`: self-check that pyembroidery writes a trim as C01 (default 3) consecutive jumps
+- `tools/inkstitch_params.py`: lists every Ink/Stitch parameter and default from its source code
+- `notes/inkstitch-params-v3.3.0.md`: that list for Ink/Stitch v3.3.0 (same on main, 5 Dec 2026)
+- `notes/becs-a15-manual-facts.md`: controller facts and parameters that affect digitising, with manual pages
+- `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design)
+
+## Status (6 Dec 2026)
+
+Segment 1 done, waiting for owner review. Knowledge Base covers stitch types, density, satin widths, underlay,
+compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
+all cited. Ten source disagreements are listed as stitch tests S-01 to S-11 (S-02 withdrawn) in the Knowledge Base;
+Audit Log rows A-001 to A-023. Next: Segment 2 toolkit, starting from the Knowledge Base starting values.
