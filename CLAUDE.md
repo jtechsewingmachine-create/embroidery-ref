@@ -34,8 +34,8 @@ into a machine-ready DST file for our Champion 12-needle embroidery machine, at 
 ## Segments
 
 0. Setup: done (6 Dec 2026)
-1. Research: Knowledge Base v1 with sources, Audit Log started: done 6 Dec 2026, awaiting owner review
-2. Toolkit v1: artwork in, DST and preview out, built on open-source engines (Ink/Stitch, pyembroidery)  <- NEXT (after owner approves Segment 1)
+1. Research: Knowledge Base v1 with sources, Audit Log started: done 6 Dec 2026 (owner approved)
+2. Toolkit v1: artwork in, DST and preview out, built on open-source engines (Ink/Stitch, pyembroidery)  <- NOW: built, waiting for the gate stitch-out
 3. Calibration: density and underlay swatches stitched on our usual fabrics
 4. Pilot designs: text, logo, border, then sketch and photo inputs
 5. Workflow and live: customer Q&A form, runbook, first real orders
@@ -86,10 +86,31 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `notes/inkstitch-params-v3.3.0.md`: that list for Ink/Stitch v3.3.0 (same on main, 5 Dec 2026)
 - `notes/becs-a15-manual-facts.md`: controller facts and parameters that affect digitising, with manual pages
 - `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design)
+- `toolkit/digitise.py`: text or SVG in, DST + preview PNG + colour list out, with a machine check; `toolkit/profile.json` holds the Knowledge Base starting values
+- `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`)
+- `toolkit/test_digitise.py`: tests (`python -m pytest toolkit -q`)
+- `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
+- `samples/artwork/test_logo.svg`, `samples/output/`: test artwork and the Segment 2 gate files (abc.dst, logo.dst)
+
+## How to run the toolkit
+
+```
+pip install pyembroidery pytest
+sh tools/install_inkstitch.sh
+python toolkit/digitise.py text "ABC 123" --height 12 -o samples/output/abc
+python toolkit/digitise.py svg samples/artwork/test_logo.svg --fabric twill -o samples/output/logo
+python toolkit/swatches.py
+```
+
+Gotchas: every SVG needs metadata `inkstitch_svg_version` = 4 or Ink/Stitch hangs on a GUI prompt (the toolkit adds it);
+Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with the artwork's colours.
 
 ## Status (6 Dec 2026)
 
-Segment 1 done, waiting for owner review. Knowledge Base covers stitch types, density, satin widths, underlay,
+Segment 2: toolkit v1 built and tested; gate files and swatches ready; waiting for the owner to read C01/C78 on the
+controller and stitch `samples/output/abc.dst` and `logo.dst` (Test Log G-01, G-02). Small-font short stitches vs C78 is new test S-12.
+
+Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
-all cited. Ten source disagreements are listed as stitch tests S-01 to S-11 (S-02 withdrawn) in the Knowledge Base;
-Audit Log rows start at A-001 (read the newest at session start). Melco small-lettering and cap guides added 6 Dec 2026. Next: Segment 2 toolkit, starting from the Knowledge Base starting values.
+all cited. Eleven open questions are listed as stitch tests S-01 to S-12 (S-02 withdrawn) in the Knowledge Base;
+Audit Log rows start at A-001 (read the newest at session start). Melco small-lettering and cap guides added 6 Dec 2026. 
