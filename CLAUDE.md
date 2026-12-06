@@ -92,4 +92,4 @@ whether the controller accepts a DST with the extended header (thread colours).
 Segment 1 done, waiting for owner review. Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
 all cited. Ten source disagreements are listed as stitch tests S-01 to S-11 (S-02 withdrawn) in the Knowledge Base;
-Audit Log rows A-001 to A-023. Next: Segment 2 toolkit, starting from the Knowledge Base starting values.
+Audit Log rows start at A-001 (read the newest at session start). Melco small-lettering and cap guides added 6 Dec 2026. Next: Segment 2 toolkit, starting from the Knowledge Base starting values.
