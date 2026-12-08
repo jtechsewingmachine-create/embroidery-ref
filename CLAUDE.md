@@ -67,9 +67,10 @@ frame selection and origin p.63-65, automatic position limits p.130, quick guide
 brake adjustment (must do on a new machine) p.40.
 
 Owner's setup (A-048): cut blouse pieces before tailoring; threads zari, polyester and silk on unlabelled cones;
-needle 80/12 round point; frames "22 cm and 32 cm"; no sheer fabrics.
+needle 80/12 round point; a rectangular clamp frame, "22 cm and 32 cm" (inside size to measure); no sheer fabrics.
+The machine can take a sequin device but the owner does not have one: sequins are deferred to a later segment (A-049).
 
-Open questions: frame shape and inside size in mm; whether the machine has a sequin device;
+Open questions: frame inside size in mm;
 zari weight (no label); what C80 "Auto Jump Stitch Len" does (manual is silent);
 whether the controller accepts a DST with the extended header (thread colours).
 
@@ -93,7 +94,8 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `notes/becs-a15-manual-facts.md`: controller facts and parameters that affect digitising, with manual pages
 - `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design)
 - `toolkit/digitise.py`: text or SVG in, DST + preview PNG + colour list out, with a machine check; `toolkit/profile.json` holds the Knowledge Base starting values
-- `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`)
+- `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`);
+  `--blouse` builds the Segment 3 blouse pack (BLOUSE.dst: polyester, zari and silk tests in one hooping; S13ZTEN.dst) into `swatches/blouse/`
 - `toolkit/test_digitise.py`: tests (`python -m pytest toolkit -q`)
 - `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
 - `samples/artwork/test_logo.svg`, `samples/output/`: test artwork and the Segment 2 gate files (abc.dst, logo.dst)
@@ -115,7 +117,8 @@ Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with 
 
 Segment 2: gate tests G-01 (abc.dst) and G-02 (logo.dst) passed on the machine (both on a light shiny woven, not twill);
 waiting for the owner to approve the gate. G-02 found a 0.5 mm gap in the test artwork between fill and border, fixed
-(A-046). Scope narrowed to blouses (A-047): Segment 3 swatches are to be re-planned for cotton, silk and polyester.
+(A-046). Scope narrowed to blouses (A-047, A-048). Segment 3 blouse pack built (`swatches/blouse/`): BLOUSE.dst is
+sewn once each on cotton, silk and polyester (Test Log B-01 to B-03), S13ZTEN.dst once on cotton (S-13).
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
