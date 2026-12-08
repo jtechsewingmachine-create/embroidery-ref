@@ -66,9 +66,11 @@ Useful manual pages: basic embroidery procedure p.15, colour-change order p.33-3
 frame selection and origin p.63-65, automatic position limits p.130, quick guide p.136-137,
 brake adjustment (must do on a new machine) p.40.
 
-Open questions: which hoops the owner has (inside sizes in mm); whether the machine has a sequin device
-(sequins and zari are common on blouses); whether blouses are embroidered as cut pieces before tailoring or finished;
-thread type (viscose/rayon or polyester) and needle size in use; what C80 "Auto Jump Stitch Len" does (manual is silent);
+Owner's setup (A-048): cut blouse pieces before tailoring; threads zari, polyester and silk on unlabelled cones;
+needle 80/12 round point; frames "22 cm and 32 cm"; no sheer fabrics.
+
+Open questions: frame shape and inside size in mm; whether the machine has a sequin device;
+zari weight (no label); what C80 "Auto Jump Stitch Len" does (manual is silent);
 whether the controller accepts a DST with the extended header (thread colours).
 
 ## Decisions so far (copied into the Audit Log as A-001 to A-005 on 6 Dec 2026; the Audit Log is now the record)
