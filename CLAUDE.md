@@ -7,6 +7,9 @@ Any AI session working on this project reads this file first.
 A written, tested setup that lets an AI turn a customer's idea (photo, sketch, or a few answers)
 into a machine-ready DST file for our Champion 12-needle embroidery machine, at a quality we can sell.
 
+Scope (owner, 8 Dec 2026, Audit Log A-047): blouses only (saree blouses). Fabrics: cotton, silk (incl. art silk)
+and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other garments are out of scope.
+
 ## Where everything lives
 
 | Part | Where |
@@ -63,8 +66,9 @@ Useful manual pages: basic embroidery procedure p.15, colour-change order p.33-3
 frame selection and origin p.63-65, automatic position limits p.130, quick guide p.136-137,
 brake adjustment (must do on a new machine) p.40.
 
-Open questions: which hoops the owner has (inside sizes in mm); whether the machine has a sequin device;
-the 3 to 5 fabrics customers bring most often; what C80 "Auto Jump Stitch Len" does (manual is silent);
+Open questions: which hoops the owner has (inside sizes in mm); whether the machine has a sequin device
+(sequins and zari are common on blouses); whether blouses are embroidered as cut pieces before tailoring or finished;
+thread type (viscose/rayon or polyester) and needle size in use; what C80 "Auto Jump Stitch Len" does (manual is silent);
 whether the controller accepts a DST with the extended header (thread colours).
 
 ## Decisions so far (copied into the Audit Log as A-001 to A-005 on 6 Dec 2026; the Audit Log is now the record)
@@ -105,10 +109,11 @@ python toolkit/swatches.py
 Gotchas: every SVG needs metadata `inkstitch_svg_version` = 4 or Ink/Stitch hangs on a GUI prompt (the toolkit adds it);
 Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with the artwork's colours.
 
-## Status (6 Dec 2026)
+## Status (8 Dec 2026)
 
-Segment 2: toolkit v1 built and tested; gate files and swatches ready; waiting for the owner to read C01/C78 on the
-controller and stitch `samples/output/abc.dst` and `logo.dst` (Test Log G-01, G-02). Small-font short stitches vs C78 is new test S-12.
+Segment 2: gate tests G-01 (abc.dst) and G-02 (logo.dst) passed on the machine (both on a light shiny woven, not twill);
+waiting for the owner to approve the gate. G-02 found a 0.5 mm gap in the test artwork between fill and border, fixed
+(A-046). Scope narrowed to blouses (A-047): Segment 3 swatches are to be re-planned for cotton, silk and polyester.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
