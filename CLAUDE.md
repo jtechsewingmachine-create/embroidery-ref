@@ -122,8 +122,9 @@ Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: f
 satins over 7 mm become fills, zari for running (2 mm) and satin (0.4 mm) only, tacked at 1.2 mm (P-01), zari fills flagged, shop's zari
 tension kept (A-051, A-055, A-056, A-057). Silk and polyester profiles use the cotton values until B-02/B-03.
 Open: thin lines across some satins (B30 satin adjust suspected; test one bar with B30 on and off).
-Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U neck 170 x 140 mm, `toolkit/backneck.py`) sent for stitch-out (A-060);
-it also checks the 1.2 mm zari tacks. Placement: needle on the centre-back line 93 mm below the shoulder line.
+Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U neck 170 x 140 mm, `toolkit/backneck.py`) passed (A-061, A-062):
+zari tacks confirmed; placement = needle on the centre-back line 93 mm below the shoulder line. Next: fix the satin cross lines
+(B30 on/off test), then P-02 v2 with the A-062 design rules (no zari over fills, hooked paisley, bigger contrasting leaves).
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
