@@ -237,12 +237,12 @@ def build_all(fabric, out):
     return results
 
 
-POLY, ZARI, SILK = "#c0306a", "#d4af37", "#2e8b57"  # preview colours only; the operator maps blocks to needles
+POLY, ZARI, SILK = "#c0306a", "#d4af37", "#2e8b57"  # preview colours only: main thread, zari, contrasting outline thread
 ZARI_OFF = {"ties": "3", "min_stitch_length_mm": 2.0}  # no Ink/Stitch tacks and no stitch under 2 mm in zari (KB, S-14)
 
 
 def build_blouse(out, fabric="woven"):
-    """Blouse pack (A-047, A-048): one hooping per fabric. Colour 1 polyester, 2 zari, 3 silk thread."""
+    """Blouse pack (A-047, A-053): one hooping per fabric. Colour 1 main thread, 2 zari, 3 contrasting outline thread."""
     out.mkdir(parents=True, exist_ok=True)
     sp, ws, comps = [0.19, 0.22, 0.25, 0.30], [0.8, 1.0, 1.2, 1.5, 2.0], [0.1, 0.2, 0.3, 0.4, 0.5]
     zr, zs, zf = [1, 2, 3], [0.4, 0.5, 0.6], [0.3, 0.4, 0.5]
@@ -259,12 +259,10 @@ def build_blouse(out, fabric="woven"):
             off = {"center_walk_underlay": "False", "contour_underlay": "False", "zigzag_underlay": "False"}
             b += satin(x + w / 2, 2 + r * 24, w, 20, fabric, POLY, **{**off, **u})
         x += w + 6
-    b += satin(208, 76, 4, 15, fabric, POLY) + fill(214, 76, 15, fabric, POLY)                            # S-15 reference
     b += "".join(run(2, 80 + i * 6, 40, v, ZARI, ties="3") for i, v in enumerate(zr))  # S-14 lines: no 2 mm floor here
     b += "".join(satin(52 + i * 8, 76, 3, 20, fabric, ZARI, zigzag_spacing_mm=v, **ZARI_OFF) for i, v in enumerate(zs))
     b += "".join(fill(80 + i * 20, 76, 15, fabric, ZARI, row_spacing_mm=v, **ZARI_OFF) for i, v in enumerate(zf))
-    b += satin(208, 96, 4, 15, fabric, SILK) + fill(214, 96, 15, fabric, SILK)                            # S-15 silk
-    b += s05_lines  # sewn last, on top, in the silk colour
+    b += s05_lines  # sewn last, on top, in a contrasting colour
     blouse = d.write(*stitch(doc(b, 240, 120), out, "BLOUSE"), out=out / "BLOUSE", hoop="300x200")
     lines = d.write(*stitch(doc(s05 + s05_lines, 100, 70), out, "S05LINE"), out=out / "S05LINE", hoop="300x200")
 
@@ -281,18 +279,18 @@ Record each run in the Test Log with fabric, backing, threads, needle, speed and
 
 ## BLOUSE.dst ({blouse[0]["size_mm"]} mm, {blouse[0]["stitches"]} stitches, 3 colours)
 
-Needle order: colour 1 = **polyester** thread, colour 2 = **zari**, colour 3 = **silk** thread.
+Needle order: colour 1 = the **silk-polyester blend** thread, colour 2 = **zari**, colour 3 = the blend thread in a
+**contrasting colour** (only the S-05 outlines).
 
 | Where | Test | Layout | What to judge |
 | --- | --- | --- | --- |
 | Top left, 4 squares | S-01 fill spacing | 20 mm squares, left to right {", ".join(map(str, sp))} mm | Smallest spacing with no fabric showing and no pucker |
 | Top middle, 5 thin columns | S-03 narrowest satin | 20 mm columns, left to right {", ".join(map(str, ws))} mm wide | Narrowest smooth, solid column |
-| Middle left, 5 bars over 5 squares | S-05 pull-in | 4 x 20 mm bars and 12 mm squares, pull comp left to right {", ".join(map(str, comps))} mm; each has a thin green (silk colour) outline sewn last at the exact drawn size | Which bar and square edges sit exactly on their green line: pink inside the line = pulled in, pink past it = too much comp |
+| Middle left, 5 bars over 5 squares | S-05 pull-in | 4 x 20 mm bars and 12 mm squares, pull comp left to right {", ".join(map(str, comps))} mm; each has a thin outline in the contrasting thread, sewn last at the exact drawn size | Which bar and square edges sit exactly on their outline: pink inside the line = pulled in, pink past it = too much comp |
 | Top right, 4 x 3 columns | S-04 underlay | widths 2, 4, 6, 8 mm left to right; rows: centre walk, contour, contour + zigzag | Lightest underlay with clean edges for each width |
 | Bottom left, 3 gold lines | S-14 zari stitch length | 40 mm lines at {", ".join(map(str, zr))} mm stitches, top to bottom | Shortest stitch with no shredding or breaks |
 | Bottom middle, 3 gold columns | S-14 zari satin density | 3 mm wide, spacing {", ".join(map(str, zs))} mm left to right | Densest column that sews without breaks |
 | Bottom middle, 3 gold squares | S-14 zari fill density | 15 mm squares, row spacing {", ".join(map(str, zf))} mm left to right | Densest fill without breaks, looping or stiffness |
-| Bottom right, pink pair over green pair | S-15 silk vs polyester thread | same 4 mm bar and 15 mm square in polyester (pink) and silk (green) | Do they look the same? Coverage, shine, breaks, the back |
 
 Zari blocks have no Ink/Stitch lock stitches and no stitch under 2 mm (Knowledge Base: blouse work). Sew zari at
 about 650 on the speed display.
@@ -300,7 +298,7 @@ about 650 on the speed display.
 ## S05LINE.dst ({lines[0]["size_mm"]} mm, 2 colours): S-05 alone
 
 The S-05 bars, squares and outlines on their own, for a fabric already sewn with an older BLOUSE.dst (cotton, 9 Dec).
-Colour 1 polyester, colour 2 any contrasting thread for the outlines.
+Colour 1 the blend thread, colour 2 a contrasting colour for the outlines.
 
 ## S13ZTEN.dst ({tension[0]["size_mm"]} mm, 3 colours, all zari): S-13 zari tension
 

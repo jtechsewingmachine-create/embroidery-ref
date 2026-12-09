@@ -66,7 +66,7 @@ Useful manual pages: basic embroidery procedure p.15, colour-change order p.33-3
 frame selection and origin p.63-65, automatic position limits p.130, quick guide p.136-137,
 brake adjustment (must do on a new machine) p.40.
 
-Owner's setup (A-048): cut blouse pieces before tailoring; threads zari, polyester and silk on unlabelled cones;
+Owner's setup (A-048, A-053): cut blouse pieces before tailoring; threads: one silk-polyester blend and zari, on unlabelled cones;
 needle 80/12 round point; a rectangular clamp frame, "22 cm and 32 cm" (inside size to measure); no sheer fabrics.
 The machine can take a sequin device but the owner does not have one: sequins are deferred to a later segment (A-049).
 
@@ -95,7 +95,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design)
 - `toolkit/digitise.py`: text or SVG in, DST + preview PNG + colour list out, with a machine check; `toolkit/profile.json` holds the Knowledge Base starting values
 - `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`);
-  `--blouse` builds the Segment 3 blouse pack (BLOUSE.dst: polyester, zari and silk tests in one hooping; S05LINE.dst; S13ZTEN.dst) into `swatches/blouse/`
+  `--blouse` builds the Segment 3 blouse pack (BLOUSE.dst: blend thread and zari tests in one hooping; S05LINE.dst; S13ZTEN.dst) into `swatches/blouse/`
 - `toolkit/test_digitise.py`: tests (`python -m pytest toolkit -q`)
 - `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
 - `samples/artwork/test_logo.svg`, `samples/output/`: test artwork and the Segment 2 gate files (abc.dst, logo.dst)
