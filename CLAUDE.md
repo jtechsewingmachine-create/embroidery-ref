@@ -7,6 +7,9 @@ Any AI session working on this project reads this file first.
 A written, tested setup that lets an AI turn a customer's idea (photo, sketch, or a few answers)
 into a machine-ready DST file for our Champion 12-needle embroidery machine, at a quality we can sell.
 
+Scope (owner, 8 Dec 2026, Audit Log A-047): blouses only (saree blouses). Fabrics: cotton, silk (incl. art silk)
+and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other garments are out of scope.
+
 ## Where everything lives
 
 | Part | Where |
@@ -63,8 +66,12 @@ Useful manual pages: basic embroidery procedure p.15, colour-change order p.33-3
 frame selection and origin p.63-65, automatic position limits p.130, quick guide p.136-137,
 brake adjustment (must do on a new machine) p.40.
 
-Open questions: which hoops the owner has (inside sizes in mm); whether the machine has a sequin device;
-the 3 to 5 fabrics customers bring most often; what C80 "Auto Jump Stitch Len" does (manual is silent);
+Owner's setup (A-048, A-053): cut blouse pieces before tailoring; threads: one silk-polyester blend and zari, on unlabelled cones;
+needle 80/12 round point; a rectangular clamp frame, "22 cm and 32 cm" (inside size to measure); no sheer fabrics.
+The machine can take a sequin device but the owner does not have one: sequins are deferred to a later segment (A-049).
+
+Open questions: frame inside size in mm;
+zari weight (no label); what C80 "Auto Jump Stitch Len" does (manual is silent);
 whether the controller accepts a DST with the extended header (thread colours).
 
 ## Decisions so far (copied into the Audit Log as A-001 to A-005 on 6 Dec 2026; the Audit Log is now the record)
@@ -87,7 +94,8 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `notes/becs-a15-manual-facts.md`: controller facts and parameters that affect digitising, with manual pages
 - `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design)
 - `toolkit/digitise.py`: text or SVG in, DST + preview PNG + colour list out, with a machine check; `toolkit/profile.json` holds the Knowledge Base starting values
-- `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`)
+- `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`);
+  `--blouse` builds the Segment 3 blouse pack (BLOUSE.dst: blend thread and zari tests in one hooping; S05LINE.dst; S13ZTEN.dst) into `swatches/blouse/`
 - `toolkit/test_digitise.py`: tests (`python -m pytest toolkit -q`)
 - `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
 - `samples/artwork/test_logo.svg`, `samples/output/`: test artwork and the Segment 2 gate files (abc.dst, logo.dst)
@@ -105,10 +113,12 @@ python toolkit/swatches.py
 Gotchas: every SVG needs metadata `inkstitch_svg_version` = 4 or Ink/Stitch hangs on a GUI prompt (the toolkit adds it);
 Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with the artwork's colours.
 
-## Status (6 Dec 2026)
+## Status (8 Dec 2026)
 
-Segment 2: toolkit v1 built and tested; gate files and swatches ready; waiting for the owner to read C01/C78 on the
-controller and stitch `samples/output/abc.dst` and `logo.dst` (Test Log G-01, G-02). Small-font short stitches vs C78 is new test S-12.
+Segment 2: gate tests G-01 (abc.dst) and G-02 (logo.dst) passed on the machine (both on a light shiny woven, not twill);
+waiting for the owner to approve the gate. G-02 found a 0.5 mm gap in the test artwork between fill and border, fixed
+(A-046). Scope narrowed to blouses (A-047, A-048). Segment 3 blouse pack built (`swatches/blouse/`): BLOUSE.dst is
+sewn once each on cotton, silk and polyester (Test Log B-01 to B-03), S13ZTEN.dst once on cotton (S-13).
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
