@@ -52,6 +52,12 @@ def fill(x, y, size, fabric, ink=INK, **over):
     return f'<rect x="{x}" y="{y}" width="{size}" height="{size}" style="fill:{ink};stroke:none" {attrs(p)}/>'
 
 
+def box(x, y, w, h, ink=INK):
+    """Running-stitch outline at the exact drawn size: S-05 is read by eye against it, not with a ruler."""
+    return (f'<path d="M {x},{y} H {x + w} V {y + h} H {x} Z" style="fill:none;stroke:{ink};stroke-width:0.1" '
+            f'{attrs({"running_stitch_length_mm": 2.0, **d.lock_params()})}/>')
+
+
 def run(x, y, length, stitch_mm, ink=INK, **over):
     """Horizontal running-stitch line."""
     p = {"running_stitch_length_mm": stitch_mm, **over}
@@ -242,8 +248,10 @@ def build_blouse(out, fabric="woven"):
     zr, zs, zf = [1, 2, 3], [0.4, 0.5, 0.6], [0.3, 0.4, 0.5]
     b = "".join(fill(2 + i * 25, 2, 20, fabric, POLY, row_spacing_mm=v) for i, v in enumerate(sp))       # S-01
     b += "".join(satin(110 + i * 8, 2, w, 20, fabric, POLY) for i, w in enumerate(ws))                    # S-03
-    b += "".join(satin(8 + i * 18, 30, 4, 20, fabric, POLY, pull_compensation_mm=c) +
-                 fill(2 + i * 18, 56, 12, fabric, POLY, pull_compensation_mm=c) for i, c in enumerate(comps))  # S-05
+    s05 = "".join(satin(8 + i * 18, 30, 4, 20, fabric, POLY, pull_compensation_mm=c) +
+                  fill(2 + i * 18, 56, 12, fabric, POLY, pull_compensation_mm=c) for i, c in enumerate(comps))  # S-05
+    s05_lines = "".join(box(6 + i * 18, 30, 4, 20, SILK) + box(2 + i * 18, 56, 12, 12, SILK) for i in range(5))
+    b += s05
     x = 160.0
     for w in (2, 4, 6, 8):                                                                                # S-04
         for r, u in enumerate(({"center_walk_underlay": "True"}, {"contour_underlay": "True"},
@@ -256,7 +264,9 @@ def build_blouse(out, fabric="woven"):
     b += "".join(satin(52 + i * 8, 76, 3, 20, fabric, ZARI, zigzag_spacing_mm=v, **ZARI_OFF) for i, v in enumerate(zs))
     b += "".join(fill(80 + i * 20, 76, 15, fabric, ZARI, row_spacing_mm=v, **ZARI_OFF) for i, v in enumerate(zf))
     b += satin(208, 96, 4, 15, fabric, SILK) + fill(214, 96, 15, fabric, SILK)                            # S-15 silk
+    b += s05_lines  # sewn last, on top, in the silk colour
     blouse = d.write(*stitch(doc(b, 240, 120), out, "BLOUSE"), out=out / "BLOUSE", hoop="300x200")
+    lines = d.write(*stitch(doc(s05 + s05_lines, 100, 70), out, "S05LINE"), out=out / "S05LINE", hoop="300x200")
 
     t = "".join(satin(8 + i * 30, 2, 3, 20, fabric, ink, zigzag_spacing_mm=0.5, **ZARI_OFF) +
                 fill(14 + i * 30, 2, 15, fabric, ink, row_spacing_mm=0.4, **ZARI_OFF)
@@ -277,7 +287,7 @@ Needle order: colour 1 = **polyester** thread, colour 2 = **zari**, colour 3 = *
 | --- | --- | --- | --- |
 | Top left, 4 squares | S-01 fill spacing | 20 mm squares, left to right {", ".join(map(str, sp))} mm | Smallest spacing with no fabric showing and no pucker |
 | Top middle, 5 thin columns | S-03 narrowest satin | 20 mm columns, left to right {", ".join(map(str, ws))} mm wide | Narrowest smooth, solid column |
-| Middle left, 5 bars over 5 squares | S-05 pull-in | 4 x 20 mm bars and 12 mm squares, pull comp left to right {", ".join(map(str, comps))} mm | Which comp sews to exactly 4.0 mm and 12.0 mm wide |
+| Middle left, 5 bars over 5 squares | S-05 pull-in | 4 x 20 mm bars and 12 mm squares, pull comp left to right {", ".join(map(str, comps))} mm; each has a thin green (silk colour) outline sewn last at the exact drawn size | Which bar and square edges sit exactly on their green line: pink inside the line = pulled in, pink past it = too much comp |
 | Top right, 4 x 3 columns | S-04 underlay | widths 2, 4, 6, 8 mm left to right; rows: centre walk, contour, contour + zigzag | Lightest underlay with clean edges for each width |
 | Bottom left, 3 gold lines | S-14 zari stitch length | 40 mm lines at {", ".join(map(str, zr))} mm stitches, top to bottom | Shortest stitch with no shredding or breaks |
 | Bottom middle, 3 gold columns | S-14 zari satin density | 3 mm wide, spacing {", ".join(map(str, zs))} mm left to right | Densest column that sews without breaks |
@@ -287,6 +297,11 @@ Needle order: colour 1 = **polyester** thread, colour 2 = **zari**, colour 3 = *
 Zari blocks have no Ink/Stitch lock stitches and no stitch under 2 mm (Knowledge Base: blouse work). Sew zari at
 about 650 on the speed display.
 
+## S05LINE.dst ({lines[0]["size_mm"]} mm, 2 colours): S-05 alone
+
+The S-05 bars, squares and outlines on their own, for a fabric already sewn with an older BLOUSE.dst (cotton, 9 Dec).
+Colour 1 polyester, colour 2 any contrasting thread for the outlines.
+
 ## S13ZTEN.dst ({tension[0]["size_mm"]} mm, 3 colours, all zari): S-13 zari tension
 
 Sew on cotton only. Set **all three colours to the zari needle** and the start mode to **manual start**, so the
@@ -294,7 +309,7 @@ machine stops before each patch. Patch 1 at the current tension; before patch 2 
 quarter turn looser; before patch 3 a half turn tighter (a quarter tighter than the start). Judge breaks, loops on top,
 and how much zari shows on the back.
 
-Machine check problems: {"none" if not (blouse[1] or tension[1]) else "; ".join(blouse[1] + tension[1])}.
+Machine check problems: {"none" if not (blouse[1] or tension[1] or lines[1]) else "; ".join(blouse[1] + tension[1] + lines[1])}.
 """)
     for f in out.glob("*.svg"):
         f.unlink()

@@ -95,7 +95,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design)
 - `toolkit/digitise.py`: text or SVG in, DST + preview PNG + colour list out, with a machine check; `toolkit/profile.json` holds the Knowledge Base starting values
 - `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`);
-  `--blouse` builds the Segment 3 blouse pack (BLOUSE.dst: polyester, zari and silk tests in one hooping; S13ZTEN.dst) into `swatches/blouse/`
+  `--blouse` builds the Segment 3 blouse pack (BLOUSE.dst: polyester, zari and silk tests in one hooping; S05LINE.dst; S13ZTEN.dst) into `swatches/blouse/`
 - `toolkit/test_digitise.py`: tests (`python -m pytest toolkit -q`)
 - `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
 - `samples/artwork/test_logo.svg`, `samples/output/`: test artwork and the Segment 2 gate files (abc.dst, logo.dst)
