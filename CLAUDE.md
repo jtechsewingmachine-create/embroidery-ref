@@ -7,6 +7,9 @@ Any AI session working on this project reads this file first.
 A written, tested setup that lets an AI turn a customer's idea (photo, sketch, or a few answers)
 into a machine-ready DST file for our Champion 12-needle embroidery machine, at a quality we can sell.
 
+Scope (owner, 8 Dec 2026, Audit Log A-047): blouses only (saree blouses). Fabrics: cotton, silk (incl. art silk)
+and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other garments are out of scope.
+
 ## Where everything lives
 
 | Part | Where |
@@ -35,9 +38,10 @@ into a machine-ready DST file for our Champion 12-needle embroidery machine, at 
 
 0. Setup: done (6 Dec 2026)
 1. Research: Knowledge Base v1 with sources, Audit Log started: done 6 Dec 2026 (owner approved)
-2. Toolkit v1: artwork in, DST and preview out, built on open-source engines (Ink/Stitch, pyembroidery)  <- NOW: built, waiting for the gate stitch-out
-3. Calibration: density and underlay swatches stitched on our usual fabrics
-4. Pilot designs: text, logo, border, then sketch and photo inputs
+2. Toolkit v1: artwork in, DST and preview out, built on open-source engines (Ink/Stitch, pyembroidery): done 9 Dec 2026 (G-01, G-02 passed)
+3. Calibration: cotton done 9 Dec 2026 (B-01, S05LINE, S-13; values in `toolkit/profile.json`); silk and polyester
+   runs (B-02, B-03) deferred until offcuts are available (A-054, A-057)
+4. Pilot designs: blouse work (back-neck border, sleeve border, small motif), then sketch and photo inputs  <- NOW
 5. Workflow and live: customer Q&A form, runbook, first real orders
 
 Each segment ends at a gate described in the Plan tab.
@@ -63,8 +67,12 @@ Useful manual pages: basic embroidery procedure p.15, colour-change order p.33-3
 frame selection and origin p.63-65, automatic position limits p.130, quick guide p.136-137,
 brake adjustment (must do on a new machine) p.40.
 
-Open questions: which hoops the owner has (inside sizes in mm); whether the machine has a sequin device;
-the 3 to 5 fabrics customers bring most often; what C80 "Auto Jump Stitch Len" does (manual is silent);
+Owner's setup (A-048, A-053): cut blouse pieces before tailoring; threads: one silk-polyester blend and zari, on unlabelled cones;
+needle 80/12 round point; a rectangular clamp frame, "22 cm and 32 cm" (inside size to measure); no sheer fabrics.
+The machine can take a sequin device but the owner does not have one: sequins are deferred to a later segment (A-049).
+
+Open questions: frame inside size in mm;
+zari weight (no label); what C80 "Auto Jump Stitch Len" does (manual is silent);
 whether the controller accepts a DST with the extended header (thread colours).
 
 ## Decisions so far (copied into the Audit Log as A-001 to A-005 on 6 Dec 2026; the Audit Log is now the record)
@@ -87,7 +95,8 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `notes/becs-a15-manual-facts.md`: controller facts and parameters that affect digitising, with manual pages
 - `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design)
 - `toolkit/digitise.py`: text or SVG in, DST + preview PNG + colour list out, with a machine check; `toolkit/profile.json` holds the Knowledge Base starting values
-- `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`)
+- `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`);
+  `--blouse` builds the Segment 3 blouse pack (BLOUSE.dst: blend thread and zari tests in one hooping; S05LINE.dst; S13ZTEN.dst) into `swatches/blouse/`
 - `toolkit/test_digitise.py`: tests (`python -m pytest toolkit -q`)
 - `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
 - `samples/artwork/test_logo.svg`, `samples/output/`: test artwork and the Segment 2 gate files (abc.dst, logo.dst)
@@ -99,16 +108,20 @@ pip install pyembroidery pytest
 sh tools/install_inkstitch.sh
 python toolkit/digitise.py text "ABC 123" --height 12 -o samples/output/abc
 python toolkit/digitise.py svg samples/artwork/test_logo.svg --fabric twill -o samples/output/logo
+python toolkit/digitise.py svg design.svg --fabric cotton --zari "#d4af37" -o out/design   # zari colours get zari settings
 python toolkit/swatches.py
 ```
 
 Gotchas: every SVG needs metadata `inkstitch_svg_version` = 4 or Ink/Stitch hangs on a GUI prompt (the toolkit adds it);
 Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with the artwork's colours.
 
-## Status (6 Dec 2026)
+## Status (9 Dec 2026)
 
-Segment 2: toolkit v1 built and tested; gate files and swatches ready; waiting for the owner to read C01/C78 on the
-controller and stitch `samples/output/abc.dst` and `logo.dst` (Test Log G-01, G-02). Small-font short stitches vs C78 is new test S-12.
+Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: fill spacing 0.22 mm, pull comp 0.2 mm,
+satins over 7 mm become fills, zari for running (2 mm) and satin (0.4 mm) only, zari fills flagged, shop's zari
+tension kept (A-051, A-055, A-056, A-057). Silk and polyester profiles use the cotton values until B-02/B-03.
+Open: thin lines across some satins (B30 satin adjust suspected; test one bar with B30 on and off).
+Next: Segment 4, the first pilot blouse design.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,

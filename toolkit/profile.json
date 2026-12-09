@@ -1,5 +1,5 @@
 {
-  "_about": "Starting values from the Knowledge Base (Claude Doc), 6 Dec 2026. Every value is a starting point until Segment 3 calibration; stitch-test IDs in _notes.",
+  "_about": "Starting values from the Knowledge Base (Claude Doc), 6 Dec 2026; cotton values from our own stitch tests, 9 Dec 2026 (B-01, S05LINE, S-13). Stitch-test IDs in _notes.",
   "machine": {
     "c01_trim_jumps": 3,
     "c78_min_stitch_mm": 0.5,
@@ -21,16 +21,16 @@
     "min_width_mm": 1.5,
     "spacing_mm": 0.4,
     "split_mm": 7,
-    "max_width_mm": 10,
+    "max_width_mm": 7,
     "center_walk_below_mm": 2,
     "contour_below_mm": 4,
-    "_notes": "Min width S-03; underlay breakpoints S-04: under 2 mm centre walk, 2-4 mm contour, over 4 mm contour + zigzag."
+    "_notes": "Min width S-03; underlay breakpoints S-04: under 2 mm centre walk, 2-4 mm contour, over 4 mm contour + zigzag. Max width 7 = split length: B-01 showed the split seam at 8 mm, so wider strokes are redrawn as fills."
   },
   "fill": {
-    "row_spacing_mm": 0.25,
+    "row_spacing_mm": 0.22,
     "max_stitch_mm": 4.0,
     "underlay_inset_mm": 0.5,
-    "_notes": "Row spacing S-01 (Ink/Stitch adjacent-row convention)."
+    "_notes": "Row spacing 0.22 from B-01 S-01 on cotton (0.25 showed fabric between rows; Ink/Stitch adjacent-row convention)."
   },
   "fabrics": {
     "woven": {
@@ -56,11 +56,30 @@
     "sweatshirt": {
       "pull_comp_mm": 0.24,
       "_source": "Impressions 0.22-0.26 mm (conflicts with Wilcom 0.40). S-05"
+    },
+    "cotton": {
+      "pull_comp_mm": 0.2,
+      "_source": "Our test: S05LINE on cotton, 9 Dec 2026 (0.1-0.3 sit on the outline, 0.4-0.5 spill past)"
+    },
+    "silk": {
+      "pull_comp_mm": 0.2,
+      "_source": "Untested: cotton value until B-02 on a silk offcut (A-054)"
+    },
+    "polyester": {
+      "pull_comp_mm": 0.2,
+      "_source": "Untested: cotton value until B-03 on a polyester offcut (A-054)"
     }
   },
   "locks": {
     "type": "back_forth",
     "scale_mm": 0.7,
     "_notes": "Ink/Stitch's default half-stitch tack can be 0.2-0.3 mm at satin starts, which C78 drops. Back-and-forth at 0.7 mm matches the controller's own lock length (C21, D48). S-10."
+  },
+  "zari": {
+    "running_length_mm": 2.0,
+    "satin_spacing_mm": 0.4,
+    "ties": "3",
+    "allow_fill": false,
+    "_notes": "Zari (metallic) colours, set with --zari. B-01: running 1-2 mm lies neat, 3 mm wavy; satin 0.4 mm full, 0.5-0.6 gaps; fills 0.3-0.5 open mesh with loops, so zari fills are flagged. S-13: keep the shop's tension. No Ink/Stitch tacks (controller locks at trims)."
   }
 }

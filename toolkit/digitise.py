@@ -110,9 +110,11 @@ def lock_params():
             "lock_start_scale_mm": lk["scale_mm"], "lock_end_scale_mm": lk["scale_mm"]}
 
 
-def apply_profile(tree, fabric):
-    """Give every shape without Ink/Stitch params the profile's params. Returns notes for the operator."""
+def apply_profile(tree, fabric, zari=()):
+    """Give every shape without Ink/Stitch params the profile's params. Returns notes for the operator.
+    zari: hex colours (e.g. "#d4af37") sewn in zari; they get the profile's zari settings."""
     root, notes = tree.getroot(), []
+    zari, z = {c.lower() for c in zari}, PROFILE["zari"]
     scale = mm_per_unit(root)
 
     def walk(parent, inherited):
@@ -143,6 +145,16 @@ def apply_profile(tree, fabric):
             for shape in (el, twin) if has_fill and has_stroke else (el,):
                 for k, v in lock_params().items():
                     shape.set(IS + k, str(v))
+                is_fill = shape is el and has_fill
+                if style_of(shape, inherited).get("fill" if is_fill else "stroke", "").lower() not in zari:
+                    continue
+                shape.set(IS + "ties", z["ties"])
+                if is_fill and not z["allow_fill"]:
+                    notes.append(f"zari fill '{shape.get('id', shape.tag)}' sews as an open net (A-051): redraw as satin or outline")
+                elif shape.get(IS + "satin_column") == "True":
+                    shape.set(IS + "zigzag_spacing_mm", str(z["satin_spacing_mm"]))
+                elif shape.get(IS + "running_stitch_length_mm"):
+                    shape.set(IS + "running_stitch_length_mm", str(z["running_length_mm"]))
 
     walk(root, {})
     meta = root.find(SVG + "metadata")
@@ -309,17 +321,18 @@ def main(argv=None):
     for p in (t, a):
         p.add_argument("--fabric", default="woven", choices=sorted(PROFILE["fabrics"]))
         p.add_argument("--hoop", help="stitch field WxH in mm, e.g. 150x150")
+        p.add_argument("--zari", default="", help="comma-separated hex colours sewn in zari, e.g. #d4af37")
         p.add_argument("-o", "--out", required=True, help="output path without extension")
     args = ap.parse_args(argv)
 
     if args.mode == "svg":
         tree = ET.parse(args.svg)
-        notes = apply_profile(tree, args.fabric)
+        notes = apply_profile(tree, args.fabric, [c for c in args.zari.split(",") if c])
     else:
         with tempfile.TemporaryDirectory() as tmp:
             svg, h, note = lettering_at_height(args.text, args.font, args.height, tmp)
         tree = ET.ElementTree(ET.fromstring(svg))
-        notes = apply_profile(tree, args.fabric)
+        notes = apply_profile(tree, args.fabric, [c for c in args.zari.split(",") if c])
         notes.append("lettering keeps the font's own stitch params (pull comp, underlay); profile sets document limits")
         if note:
             notes.append(note)
