@@ -38,9 +38,10 @@ and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other gar
 
 0. Setup: done (6 Dec 2026)
 1. Research: Knowledge Base v1 with sources, Audit Log started: done 6 Dec 2026 (owner approved)
-2. Toolkit v1: artwork in, DST and preview out, built on open-source engines (Ink/Stitch, pyembroidery)  <- NOW: built, waiting for the gate stitch-out
-3. Calibration: density and underlay swatches stitched on our usual fabrics
-4. Pilot designs: text, logo, border, then sketch and photo inputs
+2. Toolkit v1: artwork in, DST and preview out, built on open-source engines (Ink/Stitch, pyembroidery): done 9 Dec 2026 (G-01, G-02 passed)
+3. Calibration: cotton done 9 Dec 2026 (B-01, S05LINE, S-13; values in `toolkit/profile.json`); silk and polyester
+   runs (B-02, B-03) deferred until offcuts are available (A-054, A-057)
+4. Pilot designs: blouse work (back-neck border, sleeve border, small motif), then sketch and photo inputs  <- NOW
 5. Workflow and live: customer Q&A form, runbook, first real orders
 
 Each segment ends at a gate described in the Plan tab.
@@ -107,18 +108,20 @@ pip install pyembroidery pytest
 sh tools/install_inkstitch.sh
 python toolkit/digitise.py text "ABC 123" --height 12 -o samples/output/abc
 python toolkit/digitise.py svg samples/artwork/test_logo.svg --fabric twill -o samples/output/logo
+python toolkit/digitise.py svg design.svg --fabric cotton --zari "#d4af37" -o out/design   # zari colours get zari settings
 python toolkit/swatches.py
 ```
 
 Gotchas: every SVG needs metadata `inkstitch_svg_version` = 4 or Ink/Stitch hangs on a GUI prompt (the toolkit adds it);
 Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with the artwork's colours.
 
-## Status (8 Dec 2026)
+## Status (9 Dec 2026)
 
-Segment 2: gate tests G-01 (abc.dst) and G-02 (logo.dst) passed on the machine (both on a light shiny woven, not twill);
-waiting for the owner to approve the gate. G-02 found a 0.5 mm gap in the test artwork between fill and border, fixed
-(A-046). Scope narrowed to blouses (A-047, A-048). Segment 3 blouse pack built (`swatches/blouse/`): BLOUSE.dst is
-sewn once each on cotton, silk and polyester (Test Log B-01 to B-03), S13ZTEN.dst once on cotton (S-13).
+Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: fill spacing 0.22 mm, pull comp 0.2 mm,
+satins over 7 mm become fills, zari for running (2 mm) and satin (0.4 mm) only, zari fills flagged, shop's zari
+tension kept (A-051, A-055, A-056, A-057). Silk and polyester profiles use the cotton values until B-02/B-03.
+Open: thin lines across some satins (B30 satin adjust suspected; test one bar with B30 on and off).
+Next: Segment 4, the first pilot blouse design.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
