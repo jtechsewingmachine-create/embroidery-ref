@@ -118,3 +118,17 @@ def test_text_end_to_end(tmp_path):
     assert runs and min(runs) >= d.PROFILE["machine"]["c01_trim_jumps"]  # every move is a trim
     facts, problems = d.check(pe.read(str(tmp_path / "ab.dst")))
     assert problems == [] and abs(float(facts["size_mm"].split(" x ")[1]) - 10) < 0.5
+
+
+def test_backneck_border_fits_frame_and_rejects_shallow_necks(tmp_path):
+    import re
+    import backneck
+    out = tmp_path / "bn.svg"
+    backneck.main(["--width", "170", "--depth", "140", "-o", str(out)])
+    nums = [float(v) for v in re.findall(r"(-?\d+\.\d+),(-?\d+\.\d+)", out.read_text()) for v in v]
+    xs, ys = nums[0::2], nums[1::2]
+    assert max(xs) - min(xs) < 250 and max(ys) - min(ys) < 170  # inside the 270 x 170 stitch field of the 300 x 200 frame
+    assert abs(max(xs) + min(xs)) < 0.5                          # left and right halves mirror each other
+    assert min(ys) >= 9.9                                        # stays clear of the shoulder seam
+    with pytest.raises(SystemExit):
+        backneck.main(["--width", "170", "--depth", "80", "-o", str(out)])

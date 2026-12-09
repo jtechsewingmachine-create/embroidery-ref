@@ -68,11 +68,10 @@ frame selection and origin p.63-65, automatic position limits p.130, quick guide
 brake adjustment (must do on a new machine) p.40.
 
 Owner's setup (A-048, A-053): cut blouse pieces before tailoring; threads: one silk-polyester blend and zari, on unlabelled cones;
-needle 80/12 round point; a rectangular clamp frame, "22 cm and 32 cm" (inside size to measure); no sheer fabrics.
+needle 80/12 round point; a rectangular clamp frame, inside 300 x 200 mm (owner, 9 Dec 2026, A-060; use a 270x170 stitch field); no sheer fabrics.
 The machine can take a sequin device but the owner does not have one: sequins are deferred to a later segment (A-049).
 
-Open questions: frame inside size in mm;
-zari weight (no label); what C80 "Auto Jump Stitch Len" does (manual is silent);
+Open questions: zari weight (no label); what C80 "Auto Jump Stitch Len" does (manual is silent);
 whether the controller accepts a DST with the extended header (thread colours).
 
 ## Decisions so far (copied into the Audit Log as A-001 to A-005 on 6 Dec 2026; the Audit Log is now the record)
@@ -99,7 +98,8 @@ whether the controller accepts a DST with the extended header (thread colours).
   `--blouse` builds the Segment 3 blouse pack (BLOUSE.dst: blend thread and zari tests in one hooping; S05LINE.dst; S13ZTEN.dst) into `swatches/blouse/`
 - `toolkit/test_digitise.py`: tests (`python -m pytest toolkit -q`)
 - `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
-- `samples/artwork/test_logo.svg`, `samples/output/`: test artwork and the Segment 2 gate files (abc.dst, logo.dst)
+- `toolkit/backneck.py`: draws the U back-neck border for any neck width and depth (P-02)
+- `samples/artwork/`, `samples/output/`: test artwork and machine files (Segment 2 gate abc/logo, P01SLEEV, P02BNECK; the P-01 SVG was not kept)
 
 ## How to run the toolkit
 
@@ -110,6 +110,7 @@ python toolkit/digitise.py text "ABC 123" --height 12 -o samples/output/abc
 python toolkit/digitise.py svg samples/artwork/test_logo.svg --fabric twill -o samples/output/logo
 python toolkit/digitise.py svg design.svg --fabric cotton --zari "#d4af37" -o out/design   # zari colours get zari settings
 python toolkit/swatches.py
+python toolkit/backneck.py --width 170 --depth 140 -o samples/artwork/pilot_p02_backneck.svg   # then digitise with --hoop 270x170
 ```
 
 Gotchas: every SVG needs metadata `inkstitch_svg_version` = 4 or Ink/Stitch hangs on a GUI prompt (the toolkit adds it);
@@ -121,7 +122,8 @@ Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: f
 satins over 7 mm become fills, zari for running (2 mm) and satin (0.4 mm) only, tacked at 1.2 mm (P-01), zari fills flagged, shop's zari
 tension kept (A-051, A-055, A-056, A-057). Silk and polyester profiles use the cotton values until B-02/B-03.
 Open: thin lines across some satins (B30 satin adjust suspected; test one bar with B30 on and off).
-Segment 4: P-01 sleeve border passed on cotton (A-059). Next: P-02, a back-neck border.
+Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U neck 170 x 140 mm, `toolkit/backneck.py`) sent for stitch-out (A-060);
+it also checks the 1.2 mm zari tacks. Placement: needle on the centre-back line 93 mm below the shoulder line.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
