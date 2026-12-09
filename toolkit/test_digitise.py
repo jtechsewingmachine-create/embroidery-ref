@@ -60,12 +60,13 @@ def test_fill_plus_stroke_is_split_and_digitised_shapes_are_left_alone(tree):
 def test_zari_colours_get_zari_settings_and_fills_are_flagged():
     t = ET.ElementTree(ET.fromstring(ART.replace("stroke:#000", "stroke:#D4AF37").replace("fill:#c00", "fill:#d4af37")))
     notes = d.apply_profile(t, "cotton", ["#d4af37"])
-    assert params(t, "thin")["running_stitch_length_mm"] == "2.0" and params(t, "thin")["ties"] == "3"
-    assert params(t, "mid")["zigzag_spacing_mm"] == "0.4" and params(t, "mid")["ties"] == "3"
-    assert params(t, "fill")["ties"] == "3" and any("'fill'" in n and "open net" in n for n in notes)
+    assert params(t, "thin")["running_stitch_length_mm"] == "2.0" and params(t, "thin")["ties"] == "0"
+    assert params(t, "thin")["lock_start_scale_mm"] == "1.2"
+    assert params(t, "mid")["zigzag_spacing_mm"] == "0.4" and params(t, "mid")["ties"] == "0"
+    assert params(t, "fill")["ties"] == "0" and any("'fill'" in n and "open net" in n for n in notes)
     assert "ties" not in params(t, "both")  # #0c0 fill is not zari; its #D4AF37 stroke twin is
     twin = t.getroot().findall(d.SVG + "circle")[1]
-    assert twin.get(d.IS + "ties") == "3"
+    assert twin.get(d.IS + "ties") == "0" and twin.get(d.IS + "lock_end_scale_mm") == "1.2"
 
 
 def test_document_metadata(tree):

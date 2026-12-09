@@ -78,8 +78,9 @@
   "zari": {
     "running_length_mm": 2.0,
     "satin_spacing_mm": 0.4,
-    "ties": "3",
+    "ties": "0",
     "allow_fill": false,
-    "_notes": "Zari (metallic) colours, set with --zari. B-01: running 1-2 mm lies neat, 3 mm wavy; satin 0.4 mm full, 0.5-0.6 gaps; fills 0.3-0.5 open mesh with loops, so zari fills are flagged. S-13: keep the shop's tension. No Ink/Stitch tacks (controller locks at trims)."
+    "_notes": "Zari (metallic) colours, set with --zari. B-01: running 1-2 mm lies neat, 3 mm wavy; satin 0.4 mm full, 0.5-0.6 gaps; fills 0.3-0.5 open mesh with loops, so zari fills are flagged. S-13: keep the shop's tension. P-01: with no tacks, zari running lines lost their first stitches (back: loose gold tails, a bobbin loop at the line ends), so zari now gets back-and-forth tacks at 1.2 mm (1 mm zari stitches sewed cleanly in B-01).",
+    "lock_scale_mm": 1.2
   }
 }

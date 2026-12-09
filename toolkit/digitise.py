@@ -112,7 +112,7 @@ def lock_params():
 
 def apply_profile(tree, fabric, zari=()):
     """Give every shape without Ink/Stitch params the profile's params. Returns notes for the operator.
-    zari: hex colours (e.g. "#d4af37") sewn in zari; they get the profile's zari settings."""
+    zari: hex colours (e.g. "#d4af37") sewn in zari; they get the profile's zari settings (P-01: tacked, so zari lines hold their first stitches)."""
     root, notes = tree.getroot(), []
     zari, z = {c.lower() for c in zari}, PROFILE["zari"]
     scale = mm_per_unit(root)
@@ -149,6 +149,8 @@ def apply_profile(tree, fabric, zari=()):
                 if style_of(shape, inherited).get("fill" if is_fill else "stroke", "").lower() not in zari:
                     continue
                 shape.set(IS + "ties", z["ties"])
+                for k in ("lock_start_scale_mm", "lock_end_scale_mm"):
+                    shape.set(IS + k, str(z["lock_scale_mm"]))
                 if is_fill and not z["allow_fill"]:
                     notes.append(f"zari fill '{shape.get('id', shape.tag)}' sews as an open net (A-051): redraw as satin or outline")
                 elif shape.get(IS + "satin_column") == "True":

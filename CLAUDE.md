@@ -118,10 +118,10 @@ Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with 
 ## Status (9 Dec 2026)
 
 Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: fill spacing 0.22 mm, pull comp 0.2 mm,
-satins over 7 mm become fills, zari for running (2 mm) and satin (0.4 mm) only, zari fills flagged, shop's zari
+satins over 7 mm become fills, zari for running (2 mm) and satin (0.4 mm) only, tacked at 1.2 mm (P-01), zari fills flagged, shop's zari
 tension kept (A-051, A-055, A-056, A-057). Silk and polyester profiles use the cotton values until B-02/B-03.
 Open: thin lines across some satins (B30 satin adjust suspected; test one bar with B30 on and off).
-Next: Segment 4, the first pilot blouse design.
+Segment 4: P-01 sleeve border passed on cotton (A-059). Next: P-02, a back-neck border.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,
