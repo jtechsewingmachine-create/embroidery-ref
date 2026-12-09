@@ -100,6 +100,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `toolkit/test_digitise.py`: tests (`python -m pytest toolkit -q`)
 - `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
 - `samples/artwork/test_logo.svg`, `samples/output/`: test artwork and the Segment 2 gate files (abc.dst, logo.dst)
+- `samples/artwork/pilot_p01_sleeve.svg`, `samples/output/P01SLEEV.*`: Segment 4 pilot P-01, an original sleeve border (cotton, zari)
 
 ## How to run the toolkit
 
