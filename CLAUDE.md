@@ -99,6 +99,8 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `toolkit/test_digitise.py`: tests (`python -m pytest toolkit -q`)
 - `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
 - `toolkit/backneck.py`: draws the U back-neck border for any neck width and depth (P-02)
+- `toolkit/butta.py`: draws the paisley butta small motif, any size with --scale (P-03)
+- `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)
 - `samples/artwork/`, `samples/output/`: test artwork and machine files (Segment 2 gate abc/logo, P01SLEEV, P02BNECK; the P-01 SVG was not kept)
 
 ## How to run the toolkit
@@ -124,7 +126,8 @@ tension kept (A-051, A-055, A-056, A-057). Silk and polyester profiles use the c
 Open: thin lines across some satins (B30 satin adjust suspected; test one bar with B30 on and off).
 Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U neck 170 x 140 mm, `toolkit/backneck.py`) passed (A-061, A-062):
 zari tacks confirmed; placement = needle on the centre-back line 93 mm below the shoulder line. Next: fix the satin cross lines
-(B30 on/off test), then P-02 v2 with the A-062 design rules (no zari over fills, hooked paisley, bigger contrasting leaves).
+(T-01: SATTEST1/2, B30 on/off) and P-03 butta sent 10 Dec 2026 (A-063); then sketch and photo inputs. Artwork may carry
+`inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
 compensation, fabrics and stabilisers, lettering, sequencing and ties, Ink/Stitch, Wilcom/Hatch, pyembroidery and DST,

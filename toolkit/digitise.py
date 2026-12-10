@@ -35,6 +35,7 @@ for _p, _u in NS.items():
 SVG, IS = "{%s}" % NS["svg"], "{%s}" % NS["inkstitch"]
 SHAPES = {SVG + t for t in ("path", "rect", "circle", "ellipse", "line", "polyline", "polygon")}
 SKIP = {SVG + t for t in ("defs", "metadata", "clipPath", "mask", "symbol", "marker", "title", "desc")}
+ARTIST = {IS + "trim_after", IS + "stop_after"}  # sequencing marks an artwork may carry; the shape still gets the profile
 UNIT_MM = {"mm": 1.0, "cm": 10.0, "in": 25.4, "pt": 25.4 / 72, "pc": 25.4 / 6, "px": 25.4 / 96, "": 25.4 / 96}
 
 
@@ -127,7 +128,7 @@ def apply_profile(tree, fabric, zari=()):
             if el.tag not in SHAPES:
                 walk(el, st)
                 continue
-            if any(k.startswith(IS) for k in el.attrib):
+            if any(k.startswith(IS) and k not in ARTIST for k in el.attrib):
                 continue  # already digitised (lettering glyph, swatch): leave its params, locks included, as designed
             has_fill = el.tag != SVG + "line" and st.get("fill", "black") != "none"
             has_stroke = st.get("stroke", "none") != "none"

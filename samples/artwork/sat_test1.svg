@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Satin cross-line test (T-01), copy 1 of 2: sew copy 1 with B30 satin adjust ON, copy 2 with B30 OFF. Same bars; the 1 square(s) at the bottom say which copy it is. Bars: 2.5 and 4 mm, horizontal, vertical and curved. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112mm" height="40mm" viewBox="-2 -3 112 40">
+  <path d="M 0 0 L 80 0" style="fill:none;stroke:#9acd32;stroke-width:2.5"/>
+  <path d="M 0 9 L 80 9" style="fill:none;stroke:#9acd32;stroke-width:4"/>
+  <path d="M 0 26 Q 40 12 80 26" style="fill:none;stroke:#9acd32;stroke-width:2.5"/>
+  <path d="M 95 0 L 95 32" style="fill:none;stroke:#9acd32;stroke-width:2.5"/>
+  <path d="M 104 0 L 104 32" style="fill:none;stroke:#9acd32;stroke-width:4"/>
+  <rect x="0" y="32" width="3.5" height="3.5" style="fill:#9acd32;stroke:none"/>
+</svg>
