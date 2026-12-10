@@ -119,7 +119,7 @@ python toolkit/backneck.py --width 170 --depth 140 -o samples/artwork/pilot_p02_
 Gotchas: every SVG needs metadata `inkstitch_svg_version` = 4 or Ink/Stitch hangs on a GUI prompt (the toolkit adds it);
 Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with the artwork's colours.
 
-## Status (9 Dec 2026)
+## Status (10 Dec 2026)
 
 Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: fill spacing 0.22 mm, pull comp 0.2 mm,
 satins over 7 mm become fills, satin spacing 0.3 mm (T-02), zari for running (2 mm) and satin only, tacked at 1.2 mm (P-01), zari fills flagged, shop's zari
@@ -128,7 +128,8 @@ Satin cross lines fixed by spacing: T-01 ruled out B30 satin adjust (B30 stays O
 satin spacing clears them in blend and zari, so satin and zari satin spacing are now 0.3 (A-065). Next machine check: controller C18
 trim length is 6 (factory 3), the likely cause of long tails on the back.
 Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U neck 170 x 140 mm, `toolkit/backneck.py`) passed (A-061, A-062):
-zari tacks confirmed; placement = needle on the centre-back line 93 mm below the shoulder line. P-03 butta rebuilt at 0.3 satin spacing, to sew next (A-063, A-065); then sketch and photo inputs. Artwork may carry
+zari tacks confirmed; placement = needle on the centre-back line 93 mm below the shoulder line. P-03 butta passed (A-066): all three blouse design types (sleeve border, back-neck border, small motif) now pass on cotton.
+Next: T-03 (C18 trim length 6 -> 3, re-sew SPACING.dst, check tails and that no needle unthreads), then sketch and photo inputs. Artwork may carry
 `inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
