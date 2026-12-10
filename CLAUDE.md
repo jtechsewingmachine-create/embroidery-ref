@@ -102,6 +102,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `toolkit/backneck.py`: draws the U back-neck border for any neck width and depth (P-02)
 - `toolkit/butta.py`: draws the paisley butta small motif, any size with --scale (P-03)
 - `toolkit/peacock_neck.py`: P-04, bridal U back-neck border (peacocks, lotus, temple diamonds, pearl string) from a customer-style reference
+- `toolkit/peacock_segment.py`: P-05, segment 1 of reference 1: one layered peacock (needs `pip install shapely`; front-to-back occlusion)
 - `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)
 - `swatches/blouse/SPACING.dst` (`swatches.py --spacing`): T-02, satin cross lines vs spacing 0.30/0.35/0.40, blend and zari
 - `samples/artwork/`, `samples/output/`: test artwork and machine files (Segment 2 gate abc/logo, P01SLEEV, P02BNECK; the P-01 SVG was not kept)
@@ -109,7 +110,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 ## How to run the toolkit
 
 ```
-pip install pyembroidery pytest
+pip install pyembroidery pytest shapely
 sh tools/install_inkstitch.sh
 python toolkit/digitise.py text "ABC 123" --height 12 -o samples/output/abc
 python toolkit/digitise.py svg samples/artwork/test_logo.svg --fabric twill -o samples/output/logo
@@ -132,7 +133,9 @@ Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U
 zari tacks confirmed; placement = needle on the centre-back line 93 mm below the shoulder line. P-03 butta passed (A-066): all three blouse design types (sleeve border, back-neck border, small motif) now pass on cotton.
 T-03 (10 Dec): C18 trim length set back to the factory 3 (was 6); no needle unthreaded, back tails about the same, front clean.
 Back tails are clipped by hand as a finishing step (blouse lining covers the back) (A-067). P-04 (customer-style order, A-068): sample P04PEACK sent 10 Dec for stitch-out, own design in the style of the owner's
-reference photo; every zari shape now gets trim_after (no zari hops across fabric, A-069). Artwork may carry
+reference photo; every zari shape now gets trim_after (no zari hops across fabric, A-069).
+Complex references are done segment by segment (A-070): P-05 peacock (105 x 120 mm, 23,810 stitches) sent 10 Dec; P-04 is
+superseded by it as the capability test. Next segments of reference 1: gold temple band, neckline scroll vine, stone panel. Artwork may carry
 `inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
