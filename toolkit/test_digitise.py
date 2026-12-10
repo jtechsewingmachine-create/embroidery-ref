@@ -141,3 +141,18 @@ def test_trim_after_mark_keeps_profile():
     d.apply_profile(tree, "cotton", ["#d4af37"])
     el = tree.getroot()[0]
     assert el.get(d.IS + "trim_after") == "True" and el.get(d.IS + "satin_column") == "True" and el.get(d.IS + "ties") == "0"
+
+
+def test_trace_art_blue_disc_with_gold_ring(tmp_path):
+    """trace_art: a gold-ringed blue disc becomes one blue fill and one closed zari line around it."""
+    import cv2
+    import numpy as np
+    import trace_art
+    img = np.full((400, 400, 3), 255, np.uint8)
+    cv2.circle(img, (200, 200), 120, (163, 94, 34), -1)   # blue (BGR)
+    cv2.circle(img, (200, 200), 120, (65, 175, 213), 6)   # thin gold ring
+    p = tmp_path / "disc.png"
+    cv2.imwrite(str(p), img)
+    fills, zari, W, H = trace_art.trace(str(p), 50)
+    assert [n for n, polys in fills.items() if polys] == ["blue"]
+    assert len(zari) == 1 and zari[0].is_closed and 120 < zari[0].length < 170

@@ -103,6 +103,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `toolkit/butta.py`: draws the paisley butta small motif, any size with --scale (P-03)
 - `toolkit/peacock_neck.py`: P-04, bridal U back-neck border (peacocks, lotus, temple diamonds, pearl string) from a customer-style reference
 - `toolkit/peacock_segment.py`: P-05, segment 1 of reference 1: one layered peacock (needs `pip install shapely`; front-to-back occlusion)
+- `toolkit/trace_art.py`: P-06, flat artwork PNG (e.g. from ChatGPT, A-072) -> embroidery SVG: colour fills + zari outlines; then run digitise.py
 - `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)
 - `swatches/blouse/SPACING.dst` (`swatches.py --spacing`): T-02, satin cross lines vs spacing 0.30/0.35/0.40, blend and zari
 - `samples/artwork/`, `samples/output/`: test artwork and machine files (Segment 2 gate abc/logo, P01SLEEV, P02BNECK; the P-01 SVG was not kept)
@@ -135,7 +136,7 @@ T-03 (10 Dec): C18 trim length set back to the factory 3 (was 6); no needle unth
 Back tails are clipped by hand as a finishing step (blouse lining covers the back) (A-067). P-04 (customer-style order, A-068): sample P04PEACK sent 10 Dec for stitch-out, own design in the style of the owner's
 reference photo; every zari shape now gets trim_after (no zari hops across fabric, A-069).
 Complex references are done segment by segment (A-070): P-05 peacock (105 x 120 mm, 23,810 stitches) sent 10 Dec; P-04 is
-superseded by it as the capability test. Next segments of reference 1: gold temple band, neckline scroll vine, stone panel. Artwork may carry
+superseded by it as the capability test. A-071/A-072: code-drawn art looks childish, so the owner makes flat art in ChatGPT and `trace_art.py` turns it into stitches; P-06 (ChatGPT peacock, 128 x 156 mm, 24,594 stitches) sent 10 Dec. Next segments of reference 1: gold temple band, neckline scroll vine, stone panel. Artwork may carry
 `inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
