@@ -104,7 +104,7 @@ def skeleton_lines(mask):
 
 
 def smooth(ls, closed, rounds=3):
-    """Chaikin corner cutting: pixel stair-steps make Ink/Stitch fall back from satin to a running stitch."""
+    """Chaikin corner cutting: rounds off pixel stair-steps so satin edges are not jagged."""
     pts = list(ls.coords)
     for _ in range(rounds):
         if len(pts) < 3:
