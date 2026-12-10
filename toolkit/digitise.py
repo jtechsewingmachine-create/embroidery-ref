@@ -150,6 +150,8 @@ def apply_profile(tree, fabric, zari=()):
                 if style_of(shape, inherited).get("fill" if is_fill else "stroke", "").lower() not in zari:
                     continue
                 shape.set(IS + "ties", z["ties"])
+                if z.get("trim_after") and shape.get(IS + "trim_after") is None:
+                    shape.set(IS + "trim_after", "True")  # no short zari hop sewn across the fabric to the next shape
                 for k in ("lock_start_scale_mm", "lock_end_scale_mm"):
                     shape.set(IS + k, str(z["lock_scale_mm"]))
                 if is_fill and not z["allow_fill"]:

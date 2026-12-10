@@ -101,6 +101,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `tools/install_inkstitch.sh`: installs the Ink/Stitch v3.3.0 Linux release to ~/.local/inkstitch (checksum-checked)
 - `toolkit/backneck.py`: draws the U back-neck border for any neck width and depth (P-02)
 - `toolkit/butta.py`: draws the paisley butta small motif, any size with --scale (P-03)
+- `toolkit/peacock_neck.py`: P-04, bridal U back-neck border (peacocks, lotus, temple diamonds, pearl string) from a customer-style reference
 - `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)
 - `swatches/blouse/SPACING.dst` (`swatches.py --spacing`): T-02, satin cross lines vs spacing 0.30/0.35/0.40, blend and zari
 - `samples/artwork/`, `samples/output/`: test artwork and machine files (Segment 2 gate abc/logo, P01SLEEV, P02BNECK; the P-01 SVG was not kept)
@@ -130,8 +131,8 @@ satin spacing clears them in blend and zari, so satin and zari satin spacing are
 Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U neck 170 x 140 mm, `toolkit/backneck.py`) passed (A-061, A-062):
 zari tacks confirmed; placement = needle on the centre-back line 93 mm below the shoulder line. P-03 butta passed (A-066): all three blouse design types (sleeve border, back-neck border, small motif) now pass on cotton.
 T-03 (10 Dec): C18 trim length set back to the factory 3 (was 6); no needle unthreaded, back tails about the same, front clean.
-Back tails are clipped by hand as a finishing step (blouse lining covers the back) (A-067). Next: P-04, a customer-style order from the owner (reference screenshot + description), run
-through the Workflow tab steps; designs are our own version in the reference's style, not a copy (A-068). Artwork may carry
+Back tails are clipped by hand as a finishing step (blouse lining covers the back) (A-067). P-04 (customer-style order, A-068): sample P04PEACK sent 10 Dec for stitch-out, own design in the style of the owner's
+reference photo; every zari shape now gets trim_after (no zari hops across fabric, A-069). Artwork may carry
 `inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
