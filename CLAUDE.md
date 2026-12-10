@@ -125,11 +125,11 @@ Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: f
 satins over 7 mm become fills, satin spacing 0.3 mm (T-02), zari for running (2 mm) and satin only, tacked at 1.2 mm (P-01), zari fills flagged, shop's zari
 tension kept (A-051, A-055, A-056, A-057). Silk and polyester profiles use the cotton values until B-02/B-03.
 Satin cross lines fixed by spacing: T-01 ruled out B30 satin adjust (B30 stays ON, as calibrated); T-02 (10 Dec) showed 0.30 mm
-satin spacing clears them in blend and zari, so satin and zari satin spacing are now 0.3 (A-065). Next machine check: controller C18
-trim length is 6 (factory 3), the likely cause of long tails on the back.
+satin spacing clears them in blend and zari, so satin and zari satin spacing are now 0.3 (A-065). Controller C18 trim length is now 3 (T-03).
 Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U neck 170 x 140 mm, `toolkit/backneck.py`) passed (A-061, A-062):
 zari tacks confirmed; placement = needle on the centre-back line 93 mm below the shoulder line. P-03 butta passed (A-066): all three blouse design types (sleeve border, back-neck border, small motif) now pass on cotton.
-Next: T-03 (C18 trim length 6 -> 3, re-sew SPACING.dst, check tails and that no needle unthreads), then sketch and photo inputs. Artwork may carry
+T-03 (10 Dec): C18 trim length set back to the factory 3 (was 6); no needle unthreaded, back tails about the same, front clean.
+Back tails are clipped by hand as a finishing step (blouse lining covers the back) (A-067). Next: sketch input, then photo input. Artwork may carry
 `inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
