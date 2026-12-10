@@ -14,7 +14,7 @@ and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other gar
 
 | Part | Where |
 | --- | --- |
-| Plan, Knowledge Base, Audit Log, Test Log, Workflow | Claude Doc "AI Embroidery Digitising Project": https://claude.ai/artifact/WWhdw3YCaXvJMezGKJbqpf |
+| Plan, Knowledge Base, Audit Log, Test Log, Workflow (order steps, customer questions, limits) | Claude Doc "AI Embroidery Digitising Project": https://claude.ai/artifact/WWhdw3YCaXvJMezGKJbqpf |
 | Toolkit code, sample files, this handoff | This repo |
 | Machine manual | Not stored here. Official download: https://www.dahaobj.com/content/details89_509.html (BECS-A15 owner's manual, General Part, version 2020-04). Ask the owner to attach the PDF if you need it. |
 
@@ -41,7 +41,8 @@ and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other gar
 2. Toolkit v1: artwork in, DST and preview out, built on open-source engines (Ink/Stitch, pyembroidery): done 9 Dec 2026 (G-01, G-02 passed)
 3. Calibration: cotton done 9 Dec 2026 (B-01, S05LINE, S-13; values in `toolkit/profile.json`); silk and polyester
    runs (B-02, B-03) deferred until offcuts are available (A-054, A-057)
-4. Pilot designs: blouse work (back-neck border, sleeve border, small motif), then sketch and photo inputs  <- NOW
+4. Pilot designs: blouse work (back-neck border, sleeve border, small motif), then a customer-style order:
+   reference screenshot + description -> questions -> sample design -> approval -> DST (A-068, Workflow tab)  <- NOW
 5. Workflow and live: customer Q&A form, runbook, first real orders
 
 Each segment ends at a gate described in the Plan tab.
@@ -129,7 +130,8 @@ satin spacing clears them in blend and zari, so satin and zari satin spacing are
 Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U neck 170 x 140 mm, `toolkit/backneck.py`) passed (A-061, A-062):
 zari tacks confirmed; placement = needle on the centre-back line 93 mm below the shoulder line. P-03 butta passed (A-066): all three blouse design types (sleeve border, back-neck border, small motif) now pass on cotton.
 T-03 (10 Dec): C18 trim length set back to the factory 3 (was 6); no needle unthreaded, back tails about the same, front clean.
-Back tails are clipped by hand as a finishing step (blouse lining covers the back) (A-067). Next: sketch input, then photo input. Artwork may carry
+Back tails are clipped by hand as a finishing step (blouse lining covers the back) (A-067). Next: P-04, a customer-style order from the owner (reference screenshot + description), run
+through the Workflow tab steps; designs are our own version in the reference's style, not a copy (A-068). Artwork may carry
 `inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
