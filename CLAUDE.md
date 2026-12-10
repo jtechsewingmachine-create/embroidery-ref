@@ -101,6 +101,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `toolkit/backneck.py`: draws the U back-neck border for any neck width and depth (P-02)
 - `toolkit/butta.py`: draws the paisley butta small motif, any size with --scale (P-03)
 - `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)
+- `swatches/blouse/SPACING.dst` (`swatches.py --spacing`): T-02, satin cross lines vs spacing 0.30/0.35/0.40, blend and zari
 - `samples/artwork/`, `samples/output/`: test artwork and machine files (Segment 2 gate abc/logo, P01SLEEV, P02BNECK; the P-01 SVG was not kept)
 
 ## How to run the toolkit
@@ -123,7 +124,8 @@ Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with 
 Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: fill spacing 0.22 mm, pull comp 0.2 mm,
 satins over 7 mm become fills, zari for running (2 mm) and satin (0.4 mm) only, tacked at 1.2 mm (P-01), zari fills flagged, shop's zari
 tension kept (A-051, A-055, A-056, A-057). Silk and polyester profiles use the cotton values until B-02/B-03.
-Open: thin lines across some satins (B30 satin adjust suspected; test one bar with B30 on and off).
+Open: thin lines across some satins. T-01 (10 Dec) ruled out B30 satin adjust (same lines on and off; B30 back ON, as calibrated);
+T-02 tests satin spacing next. Controller C18 trim length is 6 (factory 3): likely cause of long tails on the back, test after T-02.
 Segment 4: P-01 sleeve border passed on cotton (A-059). P-02 back-neck border (U neck 170 x 140 mm, `toolkit/backneck.py`) passed (A-061, A-062):
 zari tacks confirmed; placement = needle on the centre-back line 93 mm below the shoulder line. Next: fix the satin cross lines
 (T-01: SATTEST1/2, B30 on/off) and P-03 butta sent 10 Dec 2026 (A-063); then sketch and photo inputs. Artwork may carry

@@ -314,13 +314,33 @@ Machine check problems: {"none" if not (blouse[1] or tension[1] or lines[1]) els
     return blouse, tension
 
 
+def build_spacing(out, fabric="cotton"):
+    """T-02 (after T-01 ruled out B30): satin cross lines vs stitch spacing. Vertical bars, 2.5 and 4 mm wide,
+    spacing 0.30 / 0.35 / 0.40 mm (peak-to-peak) left to right in each group; colour 1 blend thread, colour 2 zari."""
+    out.mkdir(parents=True, exist_ok=True)
+    z = d.PROFILE["zari"]
+    zari = {"ties": z["ties"], "lock_start_scale_mm": z["lock_scale_mm"], "lock_end_scale_mm": z["lock_scale_mm"]}
+    b = ""
+    for row, (ink, extra) in enumerate(((POLY, {}), (ZARI, zari))):
+        x = 4.0
+        for w in (2.5, 4.0):
+            for sp in (0.30, 0.35, 0.40):
+                b += satin(x, 2 + row * 40, w, 32, fabric, ink, zigzag_spacing_mm=sp, **extra)
+                x += w + 5
+            x += 6
+    return d.write(*stitch(doc(b, 70, 76), out, "SPACING"), out=out / "SPACING", hoop="270x170")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fabric", default="woven", choices=sorted(d.PROFILE["fabrics"]))
     ap.add_argument("-o", "--out", default=str(Path(__file__).parent.parent / "swatches"))
     ap.add_argument("--blouse", action="store_true", help="build the blouse pack into swatches/blouse instead")
+    ap.add_argument("--spacing", action="store_true", help="build the T-02 satin spacing test into swatches/blouse")
     a = ap.parse_args()
-    if a.blouse:
+    if a.spacing:
+        build_spacing(Path(a.out) / "blouse", a.fabric)
+    elif a.blouse:
         build_blouse(Path(a.out) / "blouse", a.fabric)
     else:
         build_all(a.fabric, Path(a.out))
