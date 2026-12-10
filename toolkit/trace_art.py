@@ -6,8 +6,12 @@
 The picture must be flat: solid colours from the palette below, gold outlines, plain white background.
 - Every pixel is matched to the nearest palette colour (one refinement pass adapts the palette to the picture).
 - Colour areas become fills, grown under the gold lines (G-02) but never into the background.
-- Gold lines become zari satin along their centre line (skeleton); gold areas wider than ZARI_MAX mm become fills in
-  gold blend thread with a zari satin edge (zari fills sew as an open net, A-051).
+- Gold lines and gold shapes (beak, feet, branch) become zari satin along their centre line (skeleton), each as wide as
+  that piece of gold is (its median width, at least ZARI_W), so a thick branch stays thick and an outline stays thin.
+  Line ends are lengthened by half their width (a skeleton stops that short), so pieces of a branch meet.
+- Gold wider than SATIN_MAX mm, and gold inside a --gold-fill box (a solid gold part such as a beak, marked by the
+  digitiser because its width alone does not tell it from a line), becomes a fill in gold blend thread
+  (zari fills sew as an open net, A-051).
 - Thin dark edges are only boundaries: no stitches of their own.
 - Shapes under MIN_AREA mm2 and zari lines under MIN_LINE mm are dropped: too small to sew cleanly.
 - Sewing order: ivory, maroon, blue, green, gold fill, zari, so later fills hide earlier travel stitches.
@@ -26,7 +30,7 @@ THREAD = {"ivory": "#f3ead2", "maroon": "#c2185b",  # magenta stands in for maro
            "blue": "#1f5fa8", "green": "#2e8b3a", "goldfill": "#b8860b"}
 ZARI = "#d4af37"
 FILL_ORDER = ("ivory", "maroon", "blue", "green", "goldfill")
-ZARI_MAX, ZARI_W, MIN_AREA, MIN_LINE, GROW = 2.4, 1.5, 2.5, 2.5, 0.7   # ZARI_W >= profile satin min (1.5), else it sews as bean     # mm
+SATIN_MAX, ZARI_W, HW_MIN, MIN_AREA, MIN_LINE, MIN_LOOP, GROW = 7.0, 1.6, 0.5, 2.5, 2.5, 12.0, 0.7   # mm; SATIN_MAX = profile satin max
 
 
 def classify(img):
@@ -117,6 +121,23 @@ def smooth(ls, closed, rounds=3):
     return LineString(pts)
 
 
+def half_widths(ls, half, mm):
+    """Half the gold's width at each point of a centre line, smoothed so the satin edge does not wobble."""
+    h, w = half.shape
+    hw = np.array([half[min(int(y / mm), h - 1), min(int(x / mm), w - 1)] for x, y in ls.coords])
+    hw = np.convolve(np.pad(hw, 3, mode="edge"), np.ones(7) / 7, "valid")
+    return np.clip(hw, HW_MIN, SATIN_MAX / 2)
+
+
+def extend(ls, a, b):
+    """Lengthen an open line by a at its start and b at its end, along its direction there."""
+    c = np.array(ls.coords)
+    step = min(1.0, ls.length / 2)
+    q0, q1 = (np.array(ls.interpolate(t).coords[0]) for t in (step, ls.length - step))
+    tip = lambda p, q, by: p + (p - q) / (np.linalg.norm(p - q) + 1e-9) * by
+    return LineString([tip(c[0], q0, a), *c, tip(c[-1], q1, b)])
+
+
 def chain(items, key_start, key_end):
     """Greedy nearest-neighbour order so the machine travels little; returns (item, reversed?) pairs."""
     left, out, here = list(items), [], (0.0, 0.0)
@@ -129,7 +150,7 @@ def chain(items, key_start, key_end):
     return out
 
 
-def trace(path, height_mm):
+def trace(path, height_mm, fill_boxes=()):
     img = cv2.cvtColor(cv2.imread(path), cv2.COLOR_BGR2RGB)
     ink = (img < 235).any(2)
     ys, xs = np.nonzero(ink)
@@ -144,14 +165,20 @@ def trace(path, height_mm):
 
     gold = cv2.morphologyEx(u8(m["gold"]), cv2.MORPH_CLOSE, disk(1)).astype(bool)
     line = gold                                                           # dark edges (e.g. round pearls) are not zari
-    thick = cv2.morphologyEx(u8(line), cv2.MORPH_OPEN, disk(px(ZARI_MAX / 2))).astype(bool)
+    thick = cv2.morphologyEx(u8(line), cv2.MORPH_OPEN, disk(px(SATIN_MAX / 2))).astype(bool)
+    for bx0, by0, bx1, by1 in fill_boxes:                                 # box in design mm
+        box = np.zeros_like(thick)
+        box[int(by0 / mm):int(by1 / mm), int(bx0 / mm):int(bx1 / mm)] = True
+        thick |= line & box
+    half = cv2.distanceTransform(u8(gold), cv2.DIST_L2, 5) * mm          # mm from a gold pixel to the gold's edge
     under = line | m["dark"]                                              # fills may grow only under lines and edges
     fills = {}
     for name in ("ivory", "maroon", "blue", "green"):
         core = cv2.morphologyEx(cv2.morphologyEx(u8(m[name]), cv2.MORPH_OPEN, disk(1)), cv2.MORPH_CLOSE, disk(2))
         grown = cv2.dilate(core, disk(px(GROW))).astype(bool) & (core.astype(bool) | under) & ~thick
         fills[name] = polygons(grown, mm, MIN_AREA)
-    fills["goldfill"] = polygons(thick, mm, MIN_AREA)
+    gf = cv2.dilate(u8(thick), disk(px(GROW))).astype(bool) & (thick | m["dark"])   # grown under its dark edge
+    fills["goldfill"] = polygons(gf, mm, MIN_AREA)
 
     thin = line & ~cv2.dilate(u8(thick), disk(px(0.3))).astype(bool)
     thin = cv2.morphologyEx(cv2.morphologyEx(u8(thin), cv2.MORPH_CLOSE, disk(2)), cv2.MORPH_OPEN, disk(1)).astype(bool)
@@ -165,9 +192,10 @@ def trace(path, height_mm):
         closed = len(p) > 3 and p[0] == p[-1]
         ls = smooth(LineString([(c * mm, r * mm) for r, c in p]).simplify(0.15), closed)
         spur = not closed and (ends[p[0]] == 1 or ends[p[-1]] == 1)       # a branch with a loose end
-        if ls.length >= (6.0 if closed else 4.0 if spur else MIN_LINE):   # tiny loops and short spurs are edge noise
-            zari.append(ls)
-    zari += [g.exterior for g in fills["goldfill"]]                       # zari edge round each gold fill
+        # loops under MIN_LOOP mm (rings round drops, pearls) would bury their dot under 1.6 mm zari; short spurs are noise
+        if ls.length >= (MIN_LOOP if closed else 4.0 if spur else MIN_LINE):
+            hw = half_widths(ls, half, mm)
+            zari.append((ls if closed else extend(ls, hw[0], hw[-1]), max(2 * float(np.median(hw)), ZARI_W)))
     return fills, zari, (x1 - x0) * mm, (y1 - y0) * mm
 
 
@@ -178,13 +206,14 @@ def svg(fills, zari, W, H):
         for g, _ in chain(fills[name], lambda g: g.centroid.coords[0], lambda g: g.centroid.coords[0]):
             rings = [g.exterior, *g.interiors]
             out.append(f'<path d="{" ".join(d(r.coords, True) for r in rings)}" style="fill:{THREAD[name]};stroke:none;fill-rule:evenodd"/>')
-    order = chain(zari, lambda l: l.coords[0], lambda l: l.coords[-1])
-    for i, (l, rev) in enumerate(order):
-        cs = list(l.coords)[::-1] if rev else list(l.coords)
+    order = chain(zari, lambda z: z[0].coords[0], lambda z: z[0].coords[-1])
+    for i, ((l, width), rev) in enumerate(order):
+        cs = np.array(l.coords)[::-1] if rev else np.array(l.coords)
         nxt = order[i + 1] if i + 1 < len(order) else None
-        joined = nxt and math.dist(cs[-1], (nxt[0].coords[-1] if nxt[1] else nxt[0].coords[0])) < 0.6
+        joined = nxt and math.dist(cs[-1], (nxt[0][0].coords[-1] if nxt[1] else nxt[0][0].coords[0])) < 0.6
         mark = ' inkstitch:trim_after="False"' if joined else ""                 # touching zari runs on without a cut
-        out.append(f'<path d="{d(cs, False)}" style="fill:none;stroke:{ZARI};stroke-width:{ZARI_W}"{mark}/>')
+        # shortcut: one width per line (its median), so tips do not taper; two-rail satins fanned out at every bend
+        out.append(f'<path d="{d(cs, False)}" style="fill:none;stroke:{ZARI};stroke-width:{width:.2f}"{mark}/>')
     return (f'<?xml version="1.0" encoding="UTF-8"?>\n<!-- Traced by toolkit/trace_art.py. Canvas centre = DST origin. -->\n'
             f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace" '
             f'width="{W:.1f}mm" height="{H:.1f}mm" viewBox="0 0 {W:.2f} {H:.2f}">\n' + "\n".join("  " + e for e in out) + "\n</svg>\n")
@@ -195,8 +224,10 @@ def main(argv=None):
     ap.add_argument("image")
     ap.add_argument("--height", type=float, required=True, help="height of the design in mm")
     ap.add_argument("-o", "--out", required=True)
+    ap.add_argument("--gold-fill", action="append", default=[], metavar="X0,Y0,X1,Y1",
+                    help="box in design mm whose gold is a solid part (e.g. a beak): sewn as gold fill, not zari lines")
     a = ap.parse_args(argv)
-    fills, zari, W, H = trace(a.image, a.height)
+    fills, zari, W, H = trace(a.image, a.height, [tuple(map(float, b.split(","))) for b in a.gold_fill])
     open(a.out, "w").write(svg(fills, zari, W, H))
     print(f"{W:.0f} x {H:.0f} mm; fills: " + ", ".join(f"{k} {len(v)}" for k, v in fills.items()) + f"; zari lines {len(zari)}")
 

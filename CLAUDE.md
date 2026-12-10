@@ -111,7 +111,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 ## How to run the toolkit
 
 ```
-pip install pyembroidery pytest shapely
+pip install pyembroidery pytest shapely cairocffi
 sh tools/install_inkstitch.sh
 python toolkit/digitise.py text "ABC 123" --height 12 -o samples/output/abc
 python toolkit/digitise.py svg samples/artwork/test_logo.svg --fabric twill -o samples/output/logo
@@ -136,7 +136,7 @@ T-03 (10 Dec): C18 trim length set back to the factory 3 (was 6); no needle unth
 Back tails are clipped by hand as a finishing step (blouse lining covers the back) (A-067). P-04 (customer-style order, A-068): sample P04PEACK sent 10 Dec for stitch-out, own design in the style of the owner's
 reference photo; every zari shape now gets trim_after (no zari hops across fabric, A-069).
 Complex references are done segment by segment (A-070): P-05 peacock (105 x 120 mm, 23,810 stitches) sent 10 Dec; P-04 is
-superseded by it as the capability test. A-071/A-072: code-drawn art looks childish, so the owner makes flat art in ChatGPT and `trace_art.py` turns it into stitches; P-06 (ChatGPT peacock, 128 x 156 mm, 24,594 stitches) sent 10 Dec. Next segments of reference 1: gold temple band, neckline scroll vine, stone panel. Artwork may carry
+superseded by it as the capability test. A-071/A-072: code-drawn art looks childish, so the owner makes flat art in ChatGPT and `trace_art.py` turns it into stitches; P-06 (ChatGPT peacock, 130 x 159 mm, 45,761 stitches; beak marked with --gold-fill) re-sent 10 Dec after A-074 (a 1.5 mm one-line satin had sewn as running stitch; previews now draw real thread width). Next segments of reference 1: gold temple band, neckline scroll vine, stone panel. Artwork may carry
 `inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
