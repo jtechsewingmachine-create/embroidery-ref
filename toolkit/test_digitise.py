@@ -132,3 +132,12 @@ def test_backneck_border_fits_frame_and_rejects_shallow_necks(tmp_path):
     assert min(ys) >= 9.9                                        # stays clear of the shoulder seam
     with pytest.raises(SystemExit):
         backneck.main(["--width", "170", "--depth", "80", "-o", str(out)])
+
+
+def test_trim_after_mark_keeps_profile():
+    tree = ET.ElementTree(ET.fromstring(
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace" width="20mm" height="20mm" viewBox="0 0 20 20">'
+        '<path d="M 2 10 L 18 10" style="fill:none;stroke:#d4af37;stroke-width:2" inkstitch:trim_after="True"/></svg>'))
+    d.apply_profile(tree, "cotton", ["#d4af37"])
+    el = tree.getroot()[0]
+    assert el.get(d.IS + "trim_after") == "True" and el.get(d.IS + "satin_column") == "True" and el.get(d.IS + "ties") == "0"
