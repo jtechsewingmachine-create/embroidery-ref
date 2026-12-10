@@ -19,12 +19,12 @@
   },
   "satin": {
     "min_width_mm": 1.5,
-    "spacing_mm": 0.4,
+    "spacing_mm": 0.3,
     "split_mm": 7,
     "max_width_mm": 7,
     "center_walk_below_mm": 2,
     "contour_below_mm": 4,
-    "_notes": "Min width S-03; underlay breakpoints S-04: under 2 mm centre walk, 2-4 mm contour, over 4 mm contour + zigzag. Max width 7 = split length: B-01 showed the split seam at 8 mm, so wider strokes are redrawn as fills."
+    "_notes": "Min width S-03; underlay breakpoints S-04: under 2 mm centre walk, 2-4 mm contour, over 4 mm contour + zigzag. Max width 7 = split length: B-01 showed the split seam at 8 mm, so wider strokes are redrawn as fills. Spacing 0.3 from T-02 on cotton (0.4 and 0.35 showed thin cross lines in blend and zari; 0.3 nearly none)."
   },
   "fill": {
     "row_spacing_mm": 0.22,
@@ -77,10 +77,10 @@
   },
   "zari": {
     "running_length_mm": 2.0,
-    "satin_spacing_mm": 0.4,
+    "satin_spacing_mm": 0.3,
     "ties": "0",
     "allow_fill": false,
-    "_notes": "Zari (metallic) colours, set with --zari. B-01: running 1-2 mm lies neat, 3 mm wavy; satin 0.4 mm full, 0.5-0.6 gaps; fills 0.3-0.5 open mesh with loops, so zari fills are flagged. S-13: keep the shop's tension. P-01: with no tacks, zari running lines lost their first stitches (back: loose gold tails, a bobbin loop at the line ends), so zari now gets back-and-forth tacks at 1.2 mm (1 mm zari stitches sewed cleanly in B-01).",
+    "_notes": "Zari (metallic) colours, set with --zari. B-01: running 1-2 mm lies neat, 3 mm wavy; satin 0.4 mm full, 0.5-0.6 gaps; fills 0.3-0.5 open mesh with loops, so zari fills are flagged. S-13: keep the shop's tension. P-01: with no tacks, zari running lines lost their first stitches (back: loose gold tails, a bobbin loop at the line ends), so zari now gets back-and-forth tacks at 1.2 mm (1 mm zari stitches sewed cleanly in B-01). T-02: zari satin at 0.3 (0.4 showed cross lines on 4 mm bars).",
     "lock_scale_mm": 1.2
   }
 }
