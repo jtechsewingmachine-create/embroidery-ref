@@ -21,7 +21,7 @@ current values may differ from these factory defaults, so check the controller b
 | D49 / D48 Lock stitches before trim | 2 stitches, 0.7 mm | 120 |
 | C19 / C21 Lock stitches after trim | 2 stitches, 0.6 mm | 119 |
 | C11 / D04 After trim | 3 slow stitches at 80 rpm | 119 |
-| C18 Trim length | 3 (1 to 8; 1 shortest, 8 longest). Our machine was found at 6 (10 Dec 2026) | 120 |
+| C18 Trim length | 3 (1 to 8; 1 shortest, 8 longest). Our machine was found at 6 and set back to 3 (T-03, 10 Dec 2026) | 120 |
 | C05 Value for thick cloth | 0 (0 to 3) | 119 |
 | A02 / A03 On-machine rotate / scale | 0 to 89 deg; 50 to 200 % (does not recalculate density) | 116 |
 | Satin stitch adjustment | X / Y adjust values on a stored pattern | 55 |
