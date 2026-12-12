@@ -80,7 +80,8 @@
     "satin_spacing_mm": 0.3,
     "ties": "0",
     "allow_fill": false,
-    "_notes": "Zari (metallic) colours, set with --zari. B-01: running 1-2 mm lies neat, 3 mm wavy; satin 0.4 mm full, 0.5-0.6 gaps; fills 0.3-0.5 open mesh with loops, so zari fills are flagged. S-13: keep the shop's tension. P-01: with no tacks, zari running lines lost their first stitches (back: loose gold tails, a bobbin loop at the line ends), so zari now gets back-and-forth tacks at 1.2 mm (1 mm zari stitches sewed cleanly in B-01). T-02: zari satin at 0.3 (0.4 showed cross lines on 4 mm bars).",
-    "lock_scale_mm": 1.2
+    "_notes": "Zari (metallic) colours, set with --zari. B-01: running 1-2 mm lies neat, 3 mm wavy; satin 0.4 mm full, 0.5-0.6 gaps; fills 0.3-0.5 open mesh with loops, so zari fills are flagged. S-13: keep the shop's tension. P-01: with no tacks, zari running lines lost their first stitches (back: loose gold tails, a bobbin loop at the line ends), so zari now gets back-and-forth tacks at 1.2 mm (1 mm zari stitches sewed cleanly in B-01). T-02: zari satin at 0.3 (0.4 showed cross lines on 4 mm bars). P-03/P-04: Ink/Stitch sews hops under the 3 mm collapse length as a visible zari stitch across the fabric (ring to outline, diamond to diamond), so every zari shape is trimmed after (T-03 showed zari does not unthread at C18 = 3).",
+    "lock_scale_mm": 1.2,
+    "trim_after": true
   }
 }

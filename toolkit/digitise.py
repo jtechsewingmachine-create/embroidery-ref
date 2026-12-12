@@ -150,6 +150,8 @@ def apply_profile(tree, fabric, zari=()):
                 if style_of(shape, inherited).get("fill" if is_fill else "stroke", "").lower() not in zari:
                     continue
                 shape.set(IS + "ties", z["ties"])
+                if z.get("trim_after") and shape.get(IS + "trim_after") is None:
+                    shape.set(IS + "trim_after", "True")  # no short zari hop sewn across the fabric to the next shape
                 for k in ("lock_start_scale_mm", "lock_end_scale_mm"):
                     shape.set(IS + k, str(z["lock_scale_mm"]))
                 if is_fill and not z["allow_fill"]:
@@ -165,7 +167,8 @@ def apply_profile(tree, fabric, zari=()):
         meta = ET.SubElement(root, SVG + "metadata")
     # inkstitch_svg_version 4 = Ink/Stitch 3.x params; without it Ink/Stitch opens a GUI "update document?" prompt.
     # shortcut: input SVGs carrying pre-3.x Ink/Stitch params are not upgraded; open them in Inkscape first if that ever happens.
-    for k, v in {**PROFILE["document"], "min_satin_stroke_width_mm": PROFILE["satin"]["min_width_mm"],
+    # Ink/Stitch makes a one-line stroke satin only above this width: a 1.5 mm traced line sewed as running stitch (P-06)
+    for k, v in {**PROFILE["document"], "min_satin_stroke_width_mm": PROFILE["satin"]["min_width_mm"] - 0.05,
                  "inkstitch_svg_version": 4}.items():
         item = meta.find(IS + k)
         if item is None:
@@ -295,13 +298,38 @@ def finish(svg_tree, out, hoop, notes):
     return write(*build(svg_tree, out.with_suffix(".svg")), out=out, hoop=hoop, notes=notes)
 
 
+def preview(pattern, colours, path, px_per_mm=10, thread_mm=0.4):
+    """PNG of the stitches drawn as real-width thread (pyembroidery's 1-pixel lines made fills look hairy)."""
+    import cairocffi as cairo
+    x0, y0, x1, y1 = pattern.bounds()
+    k, pad = px_per_mm / 10, 2 * px_per_mm  # DST units are 0.1 mm
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, int((x1 - x0) * k + 2 * pad), int((y1 - y0) * k + 2 * pad))
+    ctx = cairo.Context(surf)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i, (block, _) in enumerate(pattern.get_as_colorblocks()):
+        rgb = [int(colours[i % len(colours)][j:j + 2], 16) / 255 for j in (0, 2, 4)] if colours else (0, 0, 0)
+        for width, shade in ((thread_mm, 0.75), (thread_mm * 0.45, 1.0)):  # dark edge + lit centre reads as twisted thread
+            ctx.set_source_rgb(*(c * shade for c in rgb))
+            ctx.set_line_width(width * px_per_mm)
+            pen = False
+            for x, y, cmd in block:
+                xy = ((x - x0) * k + pad, (y - y0) * k + pad)
+                if cmd == pe.STITCH and pen:
+                    ctx.line_to(*xy)
+                else:
+                    ctx.move_to(*xy)
+                pen = cmd == pe.STITCH
+            ctx.stroke()
+    surf.write_to_png(str(path))
+
+
 def write(pattern, threads, colours, added=0, *, out, hoop=None, notes=()):
     """Write <out>.dst, .png and _colours.txt for a finished pattern and print the machine check."""
     out = Path(out)
     pattern.extras["name"] = out.stem[:8].upper()
     pe.write_dst(pattern, str(out.with_suffix(".dst")), {"trim_at": PROFILE["machine"]["c01_trim_jumps"]})
     pattern.threadlist = [pe.EmbThread("#" + c) for c in colours]  # DST has no colours; preview uses the artwork's
-    pe.write_png(pattern, str(out.with_suffix(".png")))
+    preview(pattern, colours, out.with_suffix(".png"))
     colours_txt = out.with_name(out.stem + "_colours.txt")
     colours_txt.write_text(threads)  # the operator sets needle bars in this order (manual p.33-35)
     facts, problems = check(pe.read(str(out.with_suffix(".dst"))), hoop)

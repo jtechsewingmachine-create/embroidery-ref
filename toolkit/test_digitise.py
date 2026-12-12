@@ -1,5 +1,6 @@
 """Tests for toolkit/digitise.py. Run: python -m pytest toolkit -q
 The last test runs Ink/Stitch and is skipped when its binary is not installed."""
+import math
 import os
 import xml.etree.ElementTree as ET
 
@@ -62,7 +63,7 @@ def test_zari_colours_get_zari_settings_and_fills_are_flagged():
     notes = d.apply_profile(t, "cotton", ["#d4af37"])
     assert params(t, "thin")["running_stitch_length_mm"] == "2.0" and params(t, "thin")["ties"] == "0"
     assert params(t, "thin")["lock_start_scale_mm"] == "1.2"
-    assert params(t, "mid")["zigzag_spacing_mm"] == "0.3" and params(t, "mid")["ties"] == "0"
+    assert params(t, "mid")["zigzag_spacing_mm"] == "0.3" and params(t, "mid")["ties"] == "0" and params(t, "mid")["trim_after"] == "True"
     assert params(t, "fill")["ties"] == "0" and any("'fill'" in n and "open net" in n for n in notes)
     assert "ties" not in params(t, "both")  # #0c0 fill is not zari; its #D4AF37 stroke twin is
     twin = t.getroot().findall(d.SVG + "circle")[1]
@@ -72,7 +73,7 @@ def test_zari_colours_get_zari_settings_and_fills_are_flagged():
 def test_document_metadata(tree):
     meta = tree.getroot().find(d.SVG + "metadata")
     assert meta.find(d.IS + "min_stitch_len_mm").text == "0.6"
-    assert meta.find(d.IS + "min_satin_stroke_width_mm").text == "1.5"
+    assert meta.find(d.IS + "min_satin_stroke_width_mm").text == "1.45"
 
 
 def pattern(cmds):
@@ -141,3 +142,32 @@ def test_trim_after_mark_keeps_profile():
     d.apply_profile(tree, "cotton", ["#d4af37"])
     el = tree.getroot()[0]
     assert el.get(d.IS + "trim_after") == "True" and el.get(d.IS + "satin_column") == "True" and el.get(d.IS + "ties") == "0"
+
+
+def test_trace_art_blue_disc_with_gold_ring(tmp_path):
+    """trace_art: a gold-ringed blue disc becomes one blue fill and one closed zari line around it."""
+    import cv2
+    import numpy as np
+    import trace_art
+    img = np.full((400, 400, 3), 255, np.uint8)
+    cv2.circle(img, (200, 200), 120, (163, 94, 34), -1)   # blue (BGR)
+    cv2.circle(img, (200, 200), 120, (65, 175, 213), 6)   # thin gold ring
+    p = tmp_path / "disc.png"
+    cv2.imwrite(str(p), img)
+    fills, zari, W, H = trace_art.trace(str(p), 50)
+    assert [n for n, polys in fills.items() if polys] == ["blue"]
+    (ring, width), = zari
+    assert ring.is_closed and 120 < ring.length < 170 and width == trace_art.ZARI_W  # 1.2 mm ring: raised to the minimum
+    fills, zari, W, H = trace_art.trace(str(p), 50, [(0, 0, 60, 60)])                 # marked as a solid gold part
+    assert zari == [] and fills["goldfill"]
+
+
+def test_one_line_zari_at_satin_minimum_sews_as_satin(tmp_path):
+    """P-06: a 1.5 mm traced polyline sewed as running stitch; at the satin minimum it must sew as satin."""
+    pts = " L ".join(f"{x},{10 + 3 * math.sin(x / 4):.2f}" for x in range(2, 39))
+    (tmp_path / "z.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="20mm" viewBox="0 0 40 20">'
+                                    f'<path d="M {pts}" style="fill:none;stroke:#d4af37;stroke-width:1.5"/></svg>')
+    d.main(["svg", str(tmp_path / "z.svg"), "--fabric", "cotton", "--zari", "#d4af37", "-o", str(tmp_path / "z")])
+    stitches = [s for s in pe.read(str(tmp_path / "z.dst")).stitches if s[2] == pe.STITCH]
+    assert len(stitches) > 150  # running stitch at 2 mm would be about 20
+    assert (tmp_path / "z.png").stat().st_size > 0
