@@ -16,7 +16,8 @@ and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other gar
 | --- | --- |
 | Plan, Knowledge Base, Audit Log, Test Log, Workflow (order steps, customer questions, limits) | Claude Doc "AI Embroidery Digitising Project": https://claude.ai/artifact/WWhdw3YCaXvJMezGKJbqpf |
 | Toolkit code, sample files, this handoff | This repo |
-| Machine manual | Not stored here. Official download: https://www.dahaobj.com/content/details89_509.html (BECS-A15 owner's manual, General Part, version 2020-04). Ask the owner to attach the PDF if you need it. |
+| Machine photo, parts and specs | `notes/machine.md` |
+| Machine manual | Not stored here (the repo is public; add it under `manual/` once the repo is private). Official download: https://www.dahaobj.com/content/details89_509.html (BECS-A15 owner's manual, General Part, version 2020-04). Ask the owner to attach the PDF if you need it. |
 
 ## Session start routine
 
@@ -131,6 +132,7 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `tools/inkstitch_params.py`: lists every Ink/Stitch parameter and default from its source code
 - `notes/inkstitch-params-v3.3.0.md`: that list for Ink/Stitch v3.3.0 (same on main, 5 Dec 2026)
 - `notes/becs-a15-manual-facts.md`: controller facts and parameters that affect digitising, with manual pages
+- `notes/machine.md` + `notes/machine-photo.jpg`: the machine itself: photo, parts, specs with sources, owner's setup
 - `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design);
   `p06_chatgpt_peacock.png` is the owner's ChatGPT peacock picture (the current redraw target)
 - `toolkit/digitise.py`: text or SVG in, DST + preview PNG + colour list out, with a machine check; `toolkit/profile.json` holds the Knowledge Base starting values
