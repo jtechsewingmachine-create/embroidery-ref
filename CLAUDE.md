@@ -23,6 +23,43 @@ and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other gar
 1. Read this file.
 2. Open the Claude Doc: read the Plan tab, the latest Audit Log rows, and the latest Test Log rows.
 3. State which segment we are in and the next step before doing anything.
+4. If PR #13 (branch `p04-peacock-sample`) is not merged yet, work on that branch: it holds P-04 to P-06, trace_art.py,
+   the thread-width preview and the satin-minimum fix. `main` does not.
+
+## Next session: start here (12 Dec 2026)
+
+The owner rejected P-06 (A-075): lines broken at crossings, wobbly curves, uneven or missing dots, cut borders, wrong
+line widths. Cause: `trace_art.py` traces pixels; professional digitisers redraw each part by hand over the picture.
+The task now is to redo the owner's ChatGPT peacock (`samples/reference/p06_chatgpt_peacock.png`) so the shapes, lines
+and fine texture match the picture closely. Colours may change; shape accuracy may not. The owner wants slow,
+step-by-step work with checks, many rounds if needed, not a fast result.
+
+Redraw workflow (A-075). Do one step, show the owner, wait for his OK, then go on:
+
+1. Size and fit. Ask the owner for the final size first (suggested about 150 mm tall; stitch field 270 x 170 mm).
+   At that size, mark on the picture every place too fine to sew: lines under 1.5 mm (zari satin minimum; the
+   picture's gold lines are about 1 mm at 160 mm tall), dots under about 2.5 mm, gaps under about 1 mm. Send the marked
+   picture with the proposed fix for each (bolder line, fewer pearls, merged detail) or propose regenerating the
+   ChatGPT picture with size rules in the prompt.
+2. Redraw as clean vector objects, in layers: (a) outer outline, (b) main parts: head, neck, body, wing, tail, branch,
+   (c) inner parts: chest bands, wing scales, wing feathers, tail feathers, (d) small details: pearls, drops, eye,
+   flowers. Rules: smooth Bezier curves (fit curves to the picture's lines, then clean them; never use raw pixel
+   skeletons as stitch paths); one width per line type; gold lines as two-rail satin columns with rungs, or one-line
+   strokes over 1.5 mm; lines that meet are joined on purpose with a small overlap; repeated items (pearls, scales,
+   feather eyes) drawn once and copied so size and spacing are even; dots as true circles on a path.
+   After each layer: render the redraw over the picture and send the overlay; check automatically that lines stay
+   within about 0.3 mm of the picture, no joint is open, no curve has a kink, no line is under the allowed width, no dot
+   is too small.
+3. The owner approves a clean colour picture of the full redraw before any stitch file.
+4. Stitch planning per part (order, satin direction, joins, trims), checked in the thread-width preview at zoom; then
+   the owner sews one part (head and neck) first, sends photos, then the full design.
+
+Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
+A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many
+short zigzag stitches); hand-built two-rail satins without rungs fanned out at every bend; maroon thread disappears
+on red cloth (use magenta); zari fills are not allowed (A-051), so solid gold parts are gold blend fill.
+Customer reference photos (Instagram screenshots) are not in this repo because the repo is public: ask the owner to
+attach them when a segment needs them.
 
 ## Working rules
 
@@ -43,6 +80,7 @@ and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other gar
    runs (B-02, B-03) deferred until offcuts are available (A-054, A-057)
 4. Pilot designs: blouse work (back-neck border, sleeve border, small motif), then a customer-style order:
    reference screenshot + description -> questions -> sample design -> approval -> DST (A-068, Workflow tab)  <- NOW
+   (now: redo the ChatGPT peacock with the redraw workflow, A-075; see "Next session: start here")
 5. Workflow and live: customer Q&A form, runbook, first real orders
 
 Each segment ends at a gate described in the Plan tab.
@@ -93,7 +131,8 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `tools/inkstitch_params.py`: lists every Ink/Stitch parameter and default from its source code
 - `notes/inkstitch-params-v3.3.0.md`: that list for Ink/Stitch v3.3.0 (same on main, 5 Dec 2026)
 - `notes/becs-a15-manual-facts.md`: controller facts and parameters that affect digitising, with manual pages
-- `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design)
+- `samples/reference/`: real DST files from outside digitisers, kept for study (`P_HAND.DST` is a sequin design);
+  `p06_chatgpt_peacock.png` is the owner's ChatGPT peacock picture (the current redraw target)
 - `toolkit/digitise.py`: text or SVG in, DST + preview PNG + colour list out, with a machine check; `toolkit/profile.json` holds the Knowledge Base starting values
 - `toolkit/swatches.py`: builds the stitch-test swatches S-01 to S-12 into `swatches/` (key in `swatches/README.md`);
   `--blouse` builds the Segment 3 blouse pack (BLOUSE.dst: blend thread and zari tests in one hooping; S05LINE.dst; S13ZTEN.dst) into `swatches/blouse/`
@@ -103,7 +142,8 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `toolkit/butta.py`: draws the paisley butta small motif, any size with --scale (P-03)
 - `toolkit/peacock_neck.py`: P-04, bridal U back-neck border (peacocks, lotus, temple diamonds, pearl string) from a customer-style reference
 - `toolkit/peacock_segment.py`: P-05, segment 1 of reference 1: one layered peacock (needs `pip install shapely`; front-to-back occlusion)
-- `toolkit/trace_art.py`: P-06, flat artwork PNG (e.g. from ChatGPT, A-072) -> embroidery SVG: colour fills + zari outlines; then run digitise.py
+- `toolkit/trace_art.py`: P-06, flat artwork PNG (e.g. from ChatGPT, A-072) -> embroidery SVG: colour fills + zari outlines; then run digitise.py.
+  Rejected for sellable work (A-075): use it only for a quick first look or to find colours and line positions
 - `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)
 - `swatches/blouse/SPACING.dst` (`swatches.py --spacing`): T-02, satin cross lines vs spacing 0.30/0.35/0.40, blend and zari
 - `samples/artwork/`, `samples/output/`: test artwork and machine files (Segment 2 gate abc/logo, P01SLEEV, P02BNECK; the P-01 SVG was not kept)
@@ -121,9 +161,11 @@ python toolkit/backneck.py --width 170 --depth 140 -o samples/artwork/pilot_p02_
 ```
 
 Gotchas: every SVG needs metadata `inkstitch_svg_version` = 4 or Ink/Stitch hangs on a GUI prompt (the toolkit adds it);
-Ink/Stitch's PNG export needs Inkscape, so previews come from pyembroidery with the artwork's colours.
+Ink/Stitch's PNG export needs Inkscape, so `digitise.py` draws its own preview: each stitch as 0.4 mm thread (cairo),
+in the artwork's colours, close to the stitch-out (A-074). Ink/Stitch makes a one-line stroke satin only when it is wider
+than `min_satin_stroke_width_mm` (the toolkit writes 1.45).
 
-## Status (10 Dec 2026)
+## Status (12 Dec 2026)
 
 Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: fill spacing 0.22 mm, pull comp 0.2 mm,
 satins over 7 mm become fills, satin spacing 0.3 mm (T-02), zari for running (2 mm) and satin only, tacked at 1.2 mm (P-01), zari fills flagged, shop's zari
@@ -136,7 +178,8 @@ T-03 (10 Dec): C18 trim length set back to the factory 3 (was 6); no needle unth
 Back tails are clipped by hand as a finishing step (blouse lining covers the back) (A-067). P-04 (customer-style order, A-068): sample P04PEACK sent 10 Dec for stitch-out, own design in the style of the owner's
 reference photo; every zari shape now gets trim_after (no zari hops across fabric, A-069).
 Complex references are done segment by segment (A-070): P-05 peacock (105 x 120 mm, 23,810 stitches) sent 10 Dec; P-04 is
-superseded by it as the capability test. A-071/A-072: code-drawn art looks childish, so the owner makes flat art in ChatGPT and `trace_art.py` turns it into stitches; P-06 (ChatGPT peacock, 130 x 159 mm, 45,761 stitches; beak marked with --gold-fill) re-sent 10 Dec after A-074 (a 1.5 mm one-line satin had sewn as running stitch; previews now draw real thread width). Next segments of reference 1: gold temple band, neckline scroll vine, stone panel. Artwork may carry
+superseded by it as the capability test. A-071/A-072: code-drawn art looks childish, so the owner makes flat art in ChatGPT and `trace_art.py` turns it into stitches; P-06 (ChatGPT peacock, 130 x 159 mm, 45,761 stitches; beak marked with --gold-fill) re-sent 10 Dec after A-074 (a 1.5 mm one-line satin had sewn as running stitch; previews now draw real thread width).
+P-06 Failed: rejected by the owner at the preview on 12 Dec, not sewn (A-075). Next: the redraw workflow above. Next segments of reference 1: gold temple band, neckline scroll vine, stone panel. Artwork may carry
 `inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
