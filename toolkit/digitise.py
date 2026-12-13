@@ -306,6 +306,7 @@ def preview(pattern, colours, path, px_per_mm=10, thread_mm=0.4):
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, int((x1 - x0) * k + 2 * pad), int((y1 - y0) * k + 2 * pad))
     ctx = cairo.Context(surf)
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)  # cairo's default mitre join drew a 2 mm spike at every satin turn
     for i, (block, _) in enumerate(pattern.get_as_colorblocks()):
         rgb = [int(colours[i % len(colours)][j:j + 2], 16) / 255 for j in (0, 2, 4)] if colours else (0, 0, 0)
         for width, shade in ((thread_mm, 0.75), (thread_mm * 0.45, 1.0)):  # dark edge + lit centre reads as twisted thread

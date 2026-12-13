@@ -101,7 +101,18 @@ the picture's gold cut by its dark lines (each foot with toes, each claw, branch
 toe strokes were tried and merged); left flower lost its petals -> six gold wedges (d2 `flower_left_petals`), the flower
 ring kept out of the branch's auto strokes (`drop`). Feet options for the owner: A gaps show the cloth, B dark brown
 edge like the picture (`--edge feet`). 101 fills (ivory 14, maroon 25, blue 9, green 53); 3 too small to sew as fill
-(gap between lower toes 2.2 mm2, two tail slivers 0.3 mm2) to merge in step 4. Waiting for the owner's OK and A or B.
+(gap between lower toes 2.2 mm2, two tail slivers 0.3 mm2) to merge in step 4. Owner: "yes continue" (no answer on
+A/B or maroon/magenta: B and magenta kept as shown; ask again before the body/feet part).
+Step 4 head and neck sent 13 Dec (A-084): `toolkit/stitch_part.py` (part JSON `samples/redraw/p07_part_headneck.json`
+= clip polygon) -> `samples/output/P07HEAD.dst` (34.2 x 58.4 mm, 4,386 stitches, 6 colours: blue, ivory, magenta,
+dark brown, gold blend, zari; 26 trims). Rules in stitch_part's docstring: fills from step 3's fill_regions (cut 0.3 mm
+inside details on top); solids up to 5 mm wide (dots, pearls, iris, eye white, crescents, beak halves) as satin columns
+split at their two farthest points; holes under 2 mm2 closed (nostril); a slit hole (mouth) opened to the edge by the
+shortest cuts; satin lines split at turns over 60 deg (the crest base fanned) and stopped 0.4 mm inside the line they
+meet; the outline sewn last, off solid parts (beak) as in the step 3 picture; trims after every dot. Ink/Stitch v3.3.0
+now installed here (all 21 tests pass). digitise.preview had cairo's mitre joins: every sharp satin turn drew a false
+2 mm spike (also in the P-06 previews); now round joins. Known differences from the picture: crest blue centres 1.9 mm
+(picture 2.4), beak mouth line faint, neck pearls partly under the chest line. Waiting for the owner's sew-out photos.
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many
@@ -198,6 +209,8 @@ whether the controller accepts a DST with the extended header (thread colours).
   (Schneider fit, corners only at real tips), outline satin rails at one width, overlay/zooms/SVG and checks
   (deviation, open joints, kinks); `parts` = layers (b)/(c): lines traced through clicked points in a parts JSON,
   joined to their neighbours; "strokes" parts found automatically in a region; solid shapes (beak, feet) in a clip loop
+- `toolkit/stitch_part.py`: redraw step 4 (A-084): one part of the approved redraw (clip polygon in a part JSON) ->
+  stitch SVG (satin lines, satin columns, fills in sewing order) -> DST/preview through digitise.py
 - `toolkit/trace_art.py`: P-06, flat artwork PNG (e.g. from ChatGPT, A-072) -> embroidery SVG: colour fills + zari outlines; then run digitise.py.
   Rejected for sellable work (A-075): use it only for a quick first look or to find colours and line positions
 - `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)

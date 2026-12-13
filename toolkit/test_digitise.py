@@ -286,3 +286,17 @@ def test_colour_picture_splits_two_colours_at_a_dark_line():
     assert rep["fills"]["maroon"] == 1 and rep["fills"]["blue"] == 1 and rep["too_small"] == 0
     left, right = pic[600, 400], pic[600, 800]                             # S = 2
     assert left[2] > left[0] and right[0] > right[2]                       # magenta-ish left, blue right (BGR)
+
+
+def test_stitch_part_splits_sharp_corners_and_makes_satin_dots():
+    import numpy as np
+    import stitch_part as sp
+    mm = 0.1
+    ell = np.r_[np.c_[np.linspace(0, 100, 101), np.zeros(101)], np.c_[np.full(100, 100), np.linspace(1, 100, 100)]]
+    assert len(sp.split_sharp(ell, mm)) == 2                          # a right angle: two satins
+    arc = np.c_[np.cos(np.linspace(0, 1.5, 200)), np.sin(np.linspace(0, 1.5, 200))] * 300
+    assert len(sp.split_sharp(arc, mm)) == 1                          # a smooth curve stays one
+    t = np.linspace(0, 2 * np.pi, 120, endpoint=False)
+    d = sp.solid_satin(np.c_[50 + 15 * np.cos(t), 50 + 15 * np.sin(t)], 8)
+    subpaths = d.count("M ")
+    assert subpaths >= 4                                              # two rails + rungs

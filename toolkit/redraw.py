@@ -1147,75 +1147,10 @@ def colour_picture(img, r, res, S=2, edged=()):
             cr.arc(x, y, wi / 2 / mm, 0, 2 * np.pi)
         cr.fill()
 
-    # 1. fills: the areas the lines enclose, each in the picture's main colour there
-    ring = r["band_all"].copy()
-    for P in res["parts"].values():                # a shape cut into pieces (feet) is its own edge
-        if P["type"] == "shape" and P.get("own_edge") is not None:
-            ring &= ~P["own_edge"]
-    barrier, on_top = ring.copy(), np.zeros(shape, bool)
-    for P in res["parts"].values():
-        if P["type"] == "shape" and P.get("own_edge") is not None:   # the gaps between its pieces belong to it
-            g = cv2.morphologyEx(part_masks(P, shape, mm)[0].astype(np.uint8), cv2.MORPH_CLOSE, disc(0.6 / mm))
-            barrier |= g > 0
-        for k, m in enumerate(part_masks(P, shape, mm)):
-            if P["type"] in ("line", "strokes", "inner", "shape") or \
-                    (P["type"] in ("eyes", "ring", "head_eye") and P["paths"][k]["kind"] == "line"):
-                barrier |= m                     # eye and flower rings close their insides too
-            elif P["type"] in ("pearls", "drops") or P["paths"][k]["kind"] == "fill":
-                on_top |= m
-    m = classify(img)
-    kinds = ("ivory", "maroon", "blue", "green", "white", "dark")
-    pearls = np.zeros(shape, bool)
-    for P in res["parts"].values():
-        if P["type"] == "pearls":
-            pearls |= part_masks(P, shape, mm)[0]
-    n, lab, st, _ = cv2.connectedComponentsWithStats((~barrier).astype(np.uint8), connectivity=4)
-    # a fill's colour is the picture's colour round the details, not the details' own: leave out what the details
-    # cover, and in a band that holds pearls its ivory (the picture's 47 pearls are more than the 33 drawn)
-    skip = cv2.dilate(on_top.astype(np.uint8), disc(0.5 / mm)) > 0
-    skip |= m["ivory"] & np.isin(lab, np.unique(lab[pearls]))
-    pick = np.full(shape, -1, np.int8)
-    for j, k in enumerate(kinds):
-        pick[m[k] & ~skip] = j
-    report, small = {k: 0 for k in kinds[:4]}, np.zeros(shape, bool)
-    for i in range(1, n):
-        x, y, w, h, a = st[i]
-        if x == 0 or y == 0 or x + w == shape[1] or y + h == shape[0] or a * mm * mm < 0.3:
-            continue                             # the background round the design, or an antialias speck
-        reg = lab[y:y + h, x:x + w] == i
-        pk = pick[y:y + h, x:x + w]
-        cnt = np.bincount(pk[reg & (pk >= 0)], minlength=len(kinds))
-        if cnt.sum() == 0:
-            continue
-        keep = [j for j in range(4) if cnt[j] >= 0.12 * cnt[:4].sum()] if cnt[:4].sum() > cnt[4:].sum() else []
-        if not keep:
-            continue                             # fabric shows: a hole in the design, or a dark gap (toes)
-        if len(keep) == 1:
-            parts_ = [(keep[0], reg)]
-        else:                                    # two colours meet here at a dark line only: split at its middle
-            seeds = np.where(np.isin(pk, keep) & reg, pk, -1)
-            _, near = cv2.distanceTransformWithLabels((seeds < 0).astype(np.uint8), cv2.DIST_L2, 5,
-                                                      labelType=cv2.DIST_LABEL_PIXEL)
-            val = np.zeros(near.max() + 1, np.int8)
-            val[near[seeds >= 0]] = seeds[seeds >= 0]
-            near = cv2.medianBlur(val[near].astype(np.uint8), 5)
-            parts_ = [(j, reg & (near == j)) for j in keep]
-        for j, sub in parts_:
-            k = kinds[j]
-            sa = sub.sum()
-            if sa * mm * mm < 0.3:
-                continue
-            wide = 2 * cv2.distanceTransform(np.pad(sub, 1).astype(np.uint8), cv2.DIST_L2, 5).max() * mm
-            if sa * mm * mm < FILL_MIN_MM2 or wide < FILL_MIN_W_MM:
-                small[y:y + h, x:x + w] |= sub
-            report[k] += 1
-            grown = np.zeros(shape, bool)
-            grown[y:y + h, x:x + w] = sub
-            if len(parts_) > 1:                  # grow only under the lines, not over the other colour
-                grown = (cv2.dilate(grown.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & (grown | barrier)
-            else:
-                grown = cv2.dilate(grown.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
-            mask_fill(grown, col[k])
+    # 1. fills
+    fills, ring, report, small = fill_regions(img, r, res)
+    for k, grown, _ in fills:
+        mask_fill(grown, col[k])
     # 2. the outline ring, solid parts and lines
     mask_fill(ring, col["gold"])
     for P in res["parts"].values():
@@ -1265,8 +1200,92 @@ def colour_picture(img, r, res, S=2, edged=()):
                     cr.stroke()
     surf.flush()
     out = np.ndarray((shape[0] * S, shape[1] * S, 4), np.uint8, surf.get_data())[:, :, :3].copy()
-    report = {"fills": report, "too_small": int(cv2.connectedComponents(small.astype(np.uint8), connectivity=4)[0] - 1)}
     return out, report, small
+
+
+def fill_regions(img, r, res):
+    """The fills of the colour picture (step 3): the areas the lines close, each in the picture's main colour there
+    (details and chest pearls left out of the count; two colours meeting at a dark line only are split at its middle).
+    -> (fills [(colour, mask grown 2 px under its lines, mask as is)], outline ring mask, report, too-small mask)."""
+    from trace_art import classify
+    mm, shape = res["mm"], r["ink"].shape
+
+    ring = r["band_all"].copy()
+    for P in res["parts"].values():                # a shape cut into pieces (feet) is its own edge
+        if P["type"] == "shape" and P.get("own_edge") is not None:
+            ring &= ~P["own_edge"]
+    barrier, on_top = ring.copy(), np.zeros(shape, bool)
+    for P in res["parts"].values():
+        if P["type"] == "shape" and P.get("own_edge") is not None:   # the gaps between its pieces belong to it
+            g = cv2.morphologyEx(part_masks(P, shape, mm)[0].astype(np.uint8), cv2.MORPH_CLOSE, disc(0.6 / mm))
+            barrier |= g > 0
+        for k, m in enumerate(part_masks(P, shape, mm)):
+            if P["type"] in ("line", "strokes", "inner", "shape") or \
+                    (P["type"] in ("eyes", "ring", "head_eye") and P["paths"][k]["kind"] == "line"):
+                barrier |= m                     # eye and flower rings close their insides too
+            elif P["type"] in ("pearls", "drops") or P["paths"][k]["kind"] == "fill":
+                on_top |= m
+    m = classify(img)
+    kinds = ("ivory", "maroon", "blue", "green", "white", "dark")
+    pearls = np.zeros(shape, bool)
+    for P in res["parts"].values():
+        if P["type"] == "pearls":
+            pearls |= part_masks(P, shape, mm)[0]
+    n, lab, st, _ = cv2.connectedComponentsWithStats((~barrier).astype(np.uint8), connectivity=4)
+    # a fill's colour is the picture's colour round the details, not the details' own: leave out what the details
+    # cover, and in a band that holds pearls its ivory (the picture's 47 pearls are more than the 33 drawn)
+    skip = cv2.dilate(on_top.astype(np.uint8), disc(0.5 / mm)) > 0
+    skip |= m["ivory"] & np.isin(lab, np.unique(lab[pearls]))
+    pick = np.full(shape, -1, np.int8)
+    for j, k in enumerate(kinds):
+        pick[m[k] & ~skip] = j
+    report, small, fills = {k: 0 for k in kinds[:4]}, np.zeros(shape, bool), []
+    for i in range(1, n):
+        x, y, w, h, a = st[i]
+        if x == 0 or y == 0 or x + w == shape[1] or y + h == shape[0] or a * mm * mm < 0.3:
+            continue                             # the background round the design, or an antialias speck
+        reg = lab[y:y + h, x:x + w] == i
+        pk = pick[y:y + h, x:x + w]
+        cnt = np.bincount(pk[reg & (pk >= 0)], minlength=len(kinds))
+        if cnt.sum() == 0:
+            continue
+        keep = [j for j in range(4) if cnt[j] >= 0.12 * cnt[:4].sum()] if cnt[:4].sum() > cnt[4:].sum() else []
+        if not keep:
+            continue                             # fabric shows: a hole in the design, or a dark gap (toes)
+        if len(keep) == 1:
+            parts_ = [(keep[0], reg)]
+        else:                                    # two colours meet here at a dark line only: split at its middle
+            seeds = np.where(np.isin(pk, keep) & reg, pk, -1)
+            _, near = cv2.distanceTransformWithLabels((seeds < 0).astype(np.uint8), cv2.DIST_L2, 5,
+                                                      labelType=cv2.DIST_LABEL_PIXEL)
+            val = np.zeros(near.max() + 1, np.int8)
+            val[near[seeds >= 0]] = seeds[seeds >= 0]
+            near = cv2.medianBlur(val[near].astype(np.uint8), 5)
+            parts_ = [(j, reg & (near == j)) for j in keep]
+        for j, sub in parts_:
+            k = kinds[j]
+            sa = sub.sum()
+            if sa * mm * mm < 0.3:
+                continue
+            wide = 2 * cv2.distanceTransform(np.pad(sub, 1).astype(np.uint8), cv2.DIST_L2, 5).max() * mm
+            if sa * mm * mm < FILL_MIN_MM2 or wide < FILL_MIN_W_MM:
+                small[y:y + h, x:x + w] |= sub
+            report[k] += 1
+            grown = np.zeros(shape, bool)
+            grown[y:y + h, x:x + w] = sub
+            if len(parts_) > 1:                  # grow only under the lines, not over the other colour
+                grown = (cv2.dilate(grown.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & (grown | barrier)
+            else:
+                grown = cv2.dilate(grown.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+            fills.append((k, grown, _box(sub, (x, y), shape)))
+    report = {"fills": report, "too_small": int(cv2.connectedComponents(small.astype(np.uint8), connectivity=4)[0] - 1)}
+    return fills, ring, report, small
+
+
+def _box(sub, at, shape):
+    full = np.zeros(shape, bool)
+    full[at[1]:at[1] + sub.shape[0], at[0]:at[0] + sub.shape[1]] = sub
+    return full
 
 
 # ---------- layer (d): repeated details, drawn once and copied ----------
