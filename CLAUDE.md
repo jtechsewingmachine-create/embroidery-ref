@@ -56,7 +56,10 @@ Redraw workflow (A-075). Do one step, show the owner, wait for his OK, then go o
    the owner sews one part (head and neck) first, sends photos, then the full design.
 
 Progress: step 1 sent 13 Dec 2026 at 150 mm tall (the suggested size; the owner left the size to us), A-076:
-`samples/redraw/p07_step1_150mm_*`. Waiting for the owner's OK on the proposed fixes before step 2.
+`samples/redraw/p07_step1_150mm_*`; owner said "continue" (fixes taken as agreed). Step 2(a) outer outline sent 13 Dec
+(A-077): `toolkit/redraw.py outline`, `samples/redraw/p07_layer_a_outline*`: silhouette as Beziers within 0.065 mm,
+94 corners, outline satin 1.6 mm (picture's median), solid-gold edges (crest stems, beak, feet, branch, scrolls) left
+for layer (b); fix 9 dropped (the belly-branch slit stays 1.4-2.1 mm). Waiting for the owner's OK before layer (b).
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many
@@ -149,6 +152,9 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `toolkit/peacock_segment.py`: P-05, segment 1 of reference 1: one layered peacock (needs `pip install shapely`; front-to-back occlusion)
 - `toolkit/fit_check.py`: redraw step 1 (A-075, A-076): marks every line, dot and gap in a flat artwork picture too fine
   to sew at a given height (marked PNG, 3x zooms, JSON); outputs for the peacock in `samples/redraw/`
+- `toolkit/redraw.py`: redraw step 2 (A-075, A-077): `outline` = layer (a), the silhouette as smooth cubic Beziers
+  (Schneider fit, corners only at real tips), outline satin rails at one width, overlay/zooms/SVG and checks
+  (deviation, open joints, kinks); later layers get their own subcommands
 - `toolkit/trace_art.py`: P-06, flat artwork PNG (e.g. from ChatGPT, A-072) -> embroidery SVG: colour fills + zari outlines; then run digitise.py.
   Rejected for sellable work (A-075): use it only for a quick first look or to find colours and line positions
 - `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)

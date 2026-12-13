@@ -192,3 +192,23 @@ def test_fit_check_measures_lines_dots_and_gaps(tmp_path):
     sizes = sorted(d["d_sewn"] for d in r["dots"])
     assert len(sizes) == 3 and abs(sizes[0] - 1.6) < 0.3 and all(abs(s - 2.8) < 0.3 for s in sizes[1:])
     assert rep["dots"]["under_min"] == 1 and rep["dots"]["gap_under_min"] == 2
+
+
+def test_redraw_outline_fits_smooth_curves_with_corners_only_at_corners():
+    import cv2
+    import numpy as np
+    import redraw as rd
+    img = np.full((800, 800, 3), 255, np.uint8)                    # 0.1 mm/px at 60 mm (art 100..699)
+    for draw in (lambda c, t: cv2.circle(img, (250, 400), 150 - t, c, -1, cv2.LINE_AA),
+                 lambda c, t: cv2.rectangle(img, (450 + t, 100 + t), (699 - t, 699 - t), c, -1)):
+        draw((60, 42, 17), 0)                                       # dark edge, gold band, dark edge, blue inside
+        draw((213, 175, 65), 3)
+        draw((60, 42, 17), 13)
+        draw((34, 94, 163), 16)
+    r = rd.outline_layer(img, 60.0)
+    rd.rails(r)
+    chk = rd.checks(r)
+    assert chk["pass"] and abs(r["W"] - 1.6) <= 0.15                # band = 16 px = 1.6 mm
+    corners = sorted(p["corners"] for p in chk["paths"])
+    assert corners == [0, 4]                                       # circle: none; square: its 4 corners
+    assert all(p["dev_max_mm"] < 0.1 and p["kinks"] == 0 for p in chk["paths"])

@@ -1,0 +1,60 @@
+{
+ "paths": [
+  {
+   "closed": true,
+   "length_mm": 1103,
+   "bezier_segments": 417,
+   "corners": 94,
+   "dev_max_mm": 0.065,
+   "dev_p99_mm": 0.053,
+   "open_joints_over_0.01mm": 0,
+   "kinks": 0,
+   "kink_xy_px": [],
+   "outline_share": 0.799,
+   "band_mm_p10_p50_p90": [
+    1.23,
+    1.62,
+    2.13
+   ],
+   "band_off_W_over_0.3mm_share": 0.305
+  },
+  {
+   "closed": true,
+   "length_mm": 36,
+   "bezier_segments": 21,
+   "corners": 2,
+   "dev_max_mm": 0.062,
+   "dev_p99_mm": 0.051,
+   "open_joints_over_0.01mm": 0,
+   "kinks": 0,
+   "kink_xy_px": [],
+   "outline_share": 0.588,
+   "band_mm_p10_p50_p90": [
+    1.7,
+    1.83,
+    2.94
+   ],
+   "band_off_W_over_0.3mm_share": 0.326
+  },
+  {
+   "closed": true,
+   "length_mm": 12,
+   "bezier_segments": 8,
+   "corners": 2,
+   "dev_max_mm": 0.062,
+   "dev_p99_mm": 0.053,
+   "open_joints_over_0.01mm": 0,
+   "kinks": 0,
+   "kink_xy_px": [],
+   "outline_share": 0.0,
+   "band_mm_p10_p50_p90": [],
+   "band_off_W_over_0.3mm_share": 0.0
+  }
+ ],
+ "W_mm": 1.6,
+ "filled_holes_mm2": [
+  0.1,
+  1.44
+ ],
+ "pass": true
+}
