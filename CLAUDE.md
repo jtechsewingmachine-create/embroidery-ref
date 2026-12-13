@@ -112,7 +112,16 @@ shortest cuts; satin lines split at turns over 60 deg (the crest base fanned) an
 meet; the outline sewn last, off solid parts (beak) as in the step 3 picture; trims after every dot. Ink/Stitch v3.3.0
 now installed here (all 21 tests pass). digitise.preview had cairo's mitre joins: every sharp satin turn drew a false
 2 mm spike (also in the P-06 previews); now round joins. Known differences from the picture: crest blue centres 1.9 mm
-(picture 2.4), beak mouth line faint, neck pearls partly under the chest line. Waiting for the owner's sew-out photos.
+(picture 2.4), beak mouth line faint, neck pearls partly under the chest line.
+Owner (13 Dec, on the stitch preview): "small error in the beak but fine overall; still much work on the head: outline,
+eyes". Answers: dark lines "same as shown in image, whole body; head only for now is fine"; eye shine "yes".
+A-085: part JSON `"dark_lines": true` -> dark brown bean stitch (1.2 mm, sewn last, each trimmed): round every gold part
+0.35 mm out (holes under 6 mm2 skipped), the picture's dark lines away from gold (eye outlines, iris ring; gold specks
+from antialias removed first), thin colour lines inside a detail (eye's maroon liner, magenta), own rims on drawn
+pearls (single run), beak holes sewn closed with the nostril loop and mouth centre line on top (beak = one satin),
+eye shine = 0.8 mm ivory tack x5. P07HEAD now 34.4 x 58.6 mm, 5,967 stitches, 7 colour blocks (ivory twice), 74 trims.
+Open: crest stems at 1.6 mm zari fill the narrow gaps between them (picture stems ~1 mm). Next: owner sews P07HEAD;
+then dark lines for the whole peacock (owner wants them everywhere).
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many

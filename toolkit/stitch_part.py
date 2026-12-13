@@ -26,8 +26,9 @@ import digitise as dg                                    # noqa: E402
 import redraw as rd                                      # noqa: E402
 from trace_art import THREAD, ZARI                       # noqa: E402
 
-COLOUR = {**THREAD, "magenta": THREAD["maroon"], "gold": ZARI, "dark": "#3c2a11"}   # magenta: the iris, after the ivory eye
-ORDER = ("blue", "green", "maroon", "ivory", "magenta", "dark", "goldfill", "gold")
+COLOUR = {**THREAD, "magenta": THREAD["maroon"], "shine": THREAD["ivory"], "gold": ZARI, "dark": "#3c2a11"}   # magenta: the iris, after the ivory eye
+ORDER = ("blue", "green", "maroon", "ivory", "magenta", "shine", "goldfill", "gold", "dark")   # dark lines sew last
+DARK_RUN = {"running_stitch_length_mm": 1.2, "bean_stitch_repeats": 1}   # 0.4 mm picture lines: a short bean stitch
 RUNG_MM = 2.5                                            # rung spacing on two-rail satins
 
 
@@ -67,7 +68,10 @@ def axis_angle(mask):
     return round(float(np.degrees(np.arctan2(-v[1], v[0]))) % 180)
 
 
-def inside_share(pts, clip):
+def inside_share(pts, clip, mask=None):
+    if mask is not None:
+        xy = pts.round().astype(int)
+        return float(mask[xy[:, 1].clip(0, mask.shape[0] - 1), xy[:, 0].clip(0, mask.shape[1] - 1)].mean())
     return float(np.mean([clip.contains_point(tuple(q)) for q in pts])) if len(pts) else 0.0
 
 
@@ -188,11 +192,34 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
     clip_mask = clip_mask > 0
     fills, ring, rep, small = rd.fill_regions(img, r, res)
     items = {k: [] for k in ORDER}                       # colour -> [(element attrs, kind note)]
-    report = {"fills": 0, "satin_lines": 0, "satin_columns": 0, "running": 0, "details": 0}
+    report = {"fills": 0, "satin_lines": 0, "satin_columns": 0, "running": 0, "details": 0, "dark_lines": 0}
+    dark = part.get("dark_lines", False)                 # the picture's thin dark lines, sewn as bean stitch (A-085)
 
     def add(colour, d, style, params=None, note=""):
         items[colour].append(({"d": d, "style": style, **{"{%s}%s" % (dg.NS["inkstitch"], k): str(v)
                                                          for k, v in (params or {}).items()}}, note))
+
+    def dark_lines(chains, note, colour="dark", min_mm=1.0):
+        for c_ in chains:
+            closed_small = np.hypot(*(c_[0] - c_[-1])) < 2 and np.linalg.norm(np.diff(c_, axis=0), axis=1).sum() * mm < 12
+            for piece in [c_] if closed_small else split_sharp(c_, mm):
+                if np.linalg.norm(np.diff(piece, axis=0), axis=1).sum() * mm < min_mm:
+                    continue
+                run = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 0} if closed_small else DARK_RUN
+                if note == "eye shine":
+                    run = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 2}
+                add(colour, poly_d(rd.resample(piece, 2.0)[0], False), "fill:none;stroke:%s;stroke-width:%.3f"
+                    % (COLOUR[colour], 0.3 / mm), {**run, **dg.lock_params(), "trim_after": "True"}, note)
+                report["dark_lines"] += 1
+
+    def hole_lines(hole, slit):
+        """A closed hole's dark line: a slit's centre line, or a small hole's own outline."""
+        from scipy.ndimage import gaussian_filter1d
+        if slit:
+            return [smooth(np.array(c_, float)[:, ::-1]) for c_ in skeleton_lines(hole > 0) if len(c_) > 4]
+        c_ = cv2.findContours(hole, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0][0][:, 0].astype(float)
+        c_ = np.c_[gaussian_filter1d(c_[:, 0], 1.5, mode="wrap"), gaussian_filter1d(c_[:, 1], 1.5, mode="wrap")]
+        return [np.vstack([c_, c_[:1]])]
 
     def solid(colour, mask, note):
         """A filled area: satin when it is small and narrow (dot, crescent, drop, eye, beak), else a fill.
@@ -203,11 +230,18 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
             for c_, h_ in zip(cs_, hier_[0]):
                 if h_[3] < 0:
                     continue
+                (cx, cy), (w_, h2), _ = cv2.minAreaRect(c_)
+                slit = max(w_, h2) > 4 * max(1.0, min(w_, h2))
+                if dark and (slit or cv2.contourArea(c_) * mm * mm < 6.0):
+                    cv2.drawContours(mask, [c_], -1, 1, -1)   # sewn closed; the picture's dark line goes on top
+                    hole = np.zeros(shape, np.uint8)
+                    cv2.drawContours(hole, [c_], -1, 1, -1)
+                    dark_lines(hole_lines(hole, slit), "hole line")
+                    continue
                 if cv2.contourArea(c_) * mm * mm < 2.0:
                     cv2.drawContours(mask, [c_], -1, 1, -1)
                     continue
-                (cx, cy), (w_, h2), _ = cv2.minAreaRect(c_)
-                if max(w_, h2) > 4 * max(1.0, min(w_, h2)):  # a slit (the beak's mouth): open it to the edge
+                if slit:                                      # a slit (the beak's mouth): open it to the edge
                     outer_ = np.vstack([c2[:, 0] for c2, h3 in zip(cs_, hier_[0]) if h3[3] < 0]).astype(float)
                     q_ = c_[:, 0].astype(float)
                     vx, vy, _, _ = cv2.fitLine(c_, cv2.DIST_L2, 0, 0.01, 0.01).ravel()
@@ -318,7 +352,7 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
                     add(c, segs_d(Q["segs"]), "fill:none;stroke:%s;stroke-width:%.3f" % (COLOUR[c], float(Q["w"][0]) / mm),
                         stroke_params(float(Q["w"][0]), c == "gold", fabric), "ring satin")
                     report["satin_lines"] += 1
-                else:
+                elif not dark:                           # with dark lines on, the picture's own eye outline replaces it
                     add(c, segs_d(Q["segs"], False), "fill:none;stroke:%s;stroke-width:%.3f" % (COLOUR[c], 0.3 / mm),
                         stroke_params(0.3, c == "gold", fabric), "running")
                     report["running"] += 1
@@ -392,7 +426,107 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
                     add("gold", poly_d(rd.resample(piece, 2.0)[0], False), "fill:none;stroke:%s;stroke-width:%.3f"
                         % (ZARI, W), stroke_params(r["W"], True, fabric), "outline satin")
                     report["satin_lines"] += 1
+    if dark:
+        add_dark_lines(img, res, r, ring & ~solids, line_masks, clip_mask, on_top, mm, dark_lines)
     return items, (shape, mm), report
+
+
+def smooth(c, sigma=2.0):
+    from scipy.ndimage import gaussian_filter1d
+    return np.c_[gaussian_filter1d(c[:, 0], sigma, mode="nearest"), gaussian_filter1d(c[:, 1], sigma, mode="nearest")]
+
+
+def skeleton_lines(mask):
+    from trace_art import skeleton_lines as sl
+    return sl(mask)
+
+
+def add_dark_lines(img, res, r, ring_sewn, line_masks, clip_mask, on_top, mm, dark_lines):
+    """The picture's thin dark lines (A-085), sewn last as bean stitch:
+    1. round every gold part: the edge of everything sewn in gold, 0.35 mm out (as the picture's dark edge sits
+       on the gold's edge); holes under 6 mm2 (crest centres) get none, they would close up;
+    2. the picture's dark lines away from gold (eye outline, iris ring), along their centre lines;
+    3. thin colour lines inside a detail (the eye's maroon liner), in their own colour;
+    4. the eye's shine: a tiny ivory tack where the picture has a white dot under 1.2 mm2 on the iris."""
+    from trace_art import classify
+    shape = clip_mask.shape
+    gold = ring_sewn.copy()
+    for _, m_ in line_masks:
+        gold |= m_
+    for P in res["parts"].values():
+        if P["type"] in ("shape", "drops"):
+            gold |= rd.part_masks(P, shape, mm)[0]
+        elif P["type"] in ("eyes", "ring", "head_eye"):
+            for k, m_ in enumerate(rd.part_masks(P, shape, mm)):
+                if P["paths"][k]["kind"] == "line" and P["paths"][k]["colour"] == "gold":
+                    gold |= m_
+    gold &= clip_mask
+    inner = cv2.erode(clip_mask.astype(np.uint8), rd.disc(0.4 / mm)) > 0        # not along the part's cut edge
+    grown = cv2.dilate(gold.astype(np.uint8), rd.disc(0.35 / mm))
+    cs, hier = cv2.findContours(grown, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    chains = []
+    for c_, h_ in zip(cs, hier[0]):
+        if h_[3] >= 0 and cv2.contourArea(c_) * mm * mm < 6.0:
+            continue
+        q = smooth(c_[:, 0].astype(float), 1.5)
+        ok = inner[q[:, 1].round().astype(int).clip(0, shape[0] - 1), q[:, 0].round().astype(int).clip(0, shape[1] - 1)]
+        if ok.all():
+            chains.append(np.vstack([q, q[:1]]))
+            continue
+        k0 = int(np.argmin(ok))
+        q, ok = np.roll(q, -k0, axis=0), np.roll(ok, -k0)
+        run = []
+        for p_, o_ in zip(q, ok):
+            if o_:
+                run.append(p_)
+            elif run:
+                chains.append(np.array(run))
+                run = []
+        if run:
+            chains.append(np.array(run))
+    dark_lines([c_ for c_ in chains if len(c_) > 3], "gold edge")
+    m = classify(img)
+    # real gold only: antialias pixels between ivory and dark also read as gold and hid the eye's outline
+    g_ = cv2.morphologyEx(m["gold"].astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(g_, connectivity=8)
+    g_ = np.isin(lab, [i for i in range(1, n) if st[i, 4] * mm * mm >= 1.0])
+    near_gold = cv2.dilate(g_.astype(np.uint8), rd.disc(0.6 / mm)) > 0
+    # pearls are redrawn (fewer, moved): the picture's rims would miss them, so each drawn pearl gets its own rim
+    dots = np.zeros(shape, bool)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m["ivory"].astype(np.uint8), connectivity=8)
+    for i in range(1, n):
+        if 2.0 <= st[i, 4] * mm * mm <= 12 and 0.75 < st[i, 2] / st[i, 3] < 1.33:
+            dots |= lab == i
+    rims = []
+    for P in res["parts"].values():
+        if P["type"] in ("pearls", "drops"):
+            dots |= rd.part_masks(P, shape, mm)[0]
+            for Q in P["paths"]:
+                q = rd.sample_segs(Q["segs"])
+                if inside_share(q, None, clip_mask) > 0.5:
+                    c = q.mean(0)
+                    q = c + (q - c) * (1 + 0.2 / mm / np.hypot(*(q - c).T).mean())   # 0.2 mm outside its edge
+                    rims.append(np.vstack([q, q[:1]]))
+    dark_lines(rims, "pearl rim")
+    lone = m["dark"] & clip_mask & ~near_gold & inner & ~(cv2.dilate(dots.astype(np.uint8), rd.disc(0.6 / mm)) > 0)
+    # a dark ring under 1.5 mm across is a shine dot's antialias rim, not a line
+    dark_lines([smooth(np.array(c_, float)[:, ::-1]) for c_ in skeleton_lines(lone)
+                if len(c_) * mm >= 1.5 and np.ptp(np.array(c_), axis=0).max() * mm >= 1.5], "picture dark line")
+    in_detail = cv2.dilate(on_top.astype(np.uint8), rd.disc(0.3 / mm)) > 0
+    for k, colour in (("maroon", "magenta"), ("blue", "blue"), ("green", "green")):
+        n, lab, st, _ = cv2.connectedComponentsWithStats((m[k] & in_detail & clip_mask).astype(np.uint8), connectivity=8)
+        for i in range(1, n):
+            piece = lab == i
+            if 2 * cv2.distanceTransform(piece.astype(np.uint8), cv2.DIST_L2, 5).max() * mm < 1.2:
+                dark_lines([smooth(np.array(c_, float)[:, ::-1]) for c_ in skeleton_lines(piece)
+                            if len(c_) * mm >= 2.0], "thin %s line" % k, colour)
+    n, lab, st, cen = cv2.connectedComponentsWithStats((m["ivory"] & on_top & clip_mask).astype(np.uint8), connectivity=8)
+    iris = cv2.erode(on_top.astype(np.uint8), rd.disc(0.2 / mm)) > 0
+    for i in range(1, n):
+        x, y = cen[i]
+        if 0.2 <= st[i, 4] * mm * mm <= 1.2 and m["maroon"][max(0, int(y) - 8):int(y) + 9, max(0, int(x) - 8):int(x) + 9].any():
+            half = 0.4 / mm                                       # a 0.8 mm tack, sewn 5 times (C78 keeps >= 0.5 mm)
+            dark_lines([np.array([[x - half, y], [x + half, y]])], "eye shine", "shine", min_mm=0.5)
 
 
 def write_svg(items, shape, mm, path):
