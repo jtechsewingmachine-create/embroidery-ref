@@ -494,6 +494,7 @@ def _walk(pred, a, b, pts):
     return pts[seg[::-1] + [] if seg else [a]].astype(float)
 
 
+TAPER_MAX_MM = 3.0                   # a line end tapers over at most this; thinner for longer = a thin line
 BRIDGE_MM = 1.5                      # a traced line may jump a cut this long (an outline band crossing it)
 OVERLAP_MM, REACH_MM, CONE_DEG = 0.3, 2.5, 60.0   # overlap at joins; furthest an end looks for its join, how far off
 
@@ -542,8 +543,8 @@ def auto_strokes(net, region, exclude, mm, pair_deg=45.0, node_mm=0.8, spur_mm=0
     from scipy.spatial import cKDTree
     lasso = np.zeros(net["gold"].shape, np.uint8)
     cv2.fillPoly(lasso, [np.array(region, np.int32)], 1)
-    mask = (net["gold"] > 0) & (lasso > 0) & ~exclude
-    chains = [np.array(c, float)[:, ::-1] for c in skeleton_lines(mask) if len(c) > 1]
+    sk = net["sk_full"] & (lasso > 0) & ~exclude           # centre lines of the whole gold, minus what is drawn
+    chains = [np.array(c, float)[:, ::-1] for c in skeleton_lines(None, sk) if len(c) > 1]
     length = lambda c: np.linalg.norm(np.diff(c, axis=0), axis=1).sum() * mm
     ends = np.array([c[i] for c in chains for i in (0, -1)])
     tree = cKDTree(ends)
@@ -598,7 +599,7 @@ def centres_of(raw, skip, shape):
 
 
 def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
-    """parts: {name: {"type": "line", "lines": [[[x, y], ...], ...]} | {"type": "shape", "seed": [x, y], "clip": [[x, y], ...]}}.
+    """parts: {name: {"type": "line" | "strokes" | "inner", "lines": [[[x, y], ...], ...]} | {"type": "shape", "seed": [x, y], "clip": [[x, y], ...]}}.
     A line follows the picture's gold line through its points, is smoothed and fitted as Beziers, and each end is
     extended to join another line's centre (or the layer (a) outline) with an overlap; width = one per part:
     max(W, the picture's median). A shape is a solid gold part redrawn by its edge, like the outline."""
@@ -611,8 +612,20 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
     for r_ in regions.values():
         drawn |= cv2.dilate(r_.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     for n, P in parts.items():
-        if P["type"] == "strokes":
-            raw[n] += auto_strokes(net, P["region"], drawn, mm)
+        if P["type"] in ("strokes", "inner"):              # inner: found the same way, one width for the part
+            skip = drawn
+            if "skip_around" in P:                         # areas left for a later layer (feather eyes and their rings)
+                zone = np.zeros(drawn.shape, np.uint8)
+                for c in P["skip_around"]["colours"]:
+                    zone |= net["m"][c].astype(np.uint8)
+                lasso = np.zeros(drawn.shape, np.uint8)
+                cv2.fillPoly(lasso, [np.array(P["region"], np.int32)], 1)
+                g = 2 * round(P["skip_around"]["grow_mm"] / mm) + 1
+                zone = cv2.morphologyEx(zone & lasso, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+                skip = skip | (cv2.dilate(zone, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (g, g))) > 0)
+            found = auto_strokes(net, P["region"], skip, mm)
+            drop = np.array(P.get("drop", []), float).reshape(-1, 2)   # points marking strokes left for a later layer
+            raw[n] += [c for c in found if not len(drop) or np.hypot(*(c[:, None, :] - drop[None]).T).min() > 6]
     centres = outline_centre.copy()
     for n, ps in raw.items():
         for p in ps:
@@ -665,7 +678,8 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
                     continue
                 full = np.nonzero(pic_w[order] >= 0.8 * w_part)[0]       # where the picture's line is full width
                 n = full[0] if len(full) else 0
-                if n > 2:                                                # the picture tapers this end: so do we
+                if 2 < n <= TAPER_MAX_MM / mm:                           # the picture tapers this end: so do we
+                    # (longer than that, the picture's line is just thin all along: it is bolded, A-076)
                     w[order[:n]] = w[order[n]] * np.linspace(0.3, 1.0, n)
                     taper[order[:n]] = True
             P["paths"].append({"pts": pts, "closed": False, "corners": sorted(set(corners)), "segs": segs,
@@ -707,6 +721,8 @@ def outline_centre(r, band):
 def parts_checks(res):
     from scipy.spatial import cKDTree
     mm, out = res["mm"], {}
+    ys, xs = np.nonzero(res["net"]["sk_full"])
+    all_centres = cKDTree(np.c_[xs, ys])                  # every gold centre line in the picture
     for name, P in res["parts"].items():
         rows = []
         for Q in P["paths"]:
@@ -714,8 +730,11 @@ def parts_checks(res):
             sk = Q["skeleton"]
             dd, ii = cKDTree(sk).query(dense)
             core = (ii > 2) & (ii < len(sk) - 3) if not Q["closed"] else np.ones(len(dense), bool)  # not the extensions
-            d1 = cKDTree(dense).query(sk)[0] * mm
-            d2 = dd[core] * mm if core.any() else np.zeros(1)
+            d1 = cKDTree(dense).query(sk)[0] * mm            # the line drawn covers its picture line
+            if P["type"] == "shape":
+                d2 = dd[core] * mm if core.any() else np.zeros(1)
+            else:                                             # every point drawn lies on a picture line centre
+                d2 = all_centres.query(dense[core])[0] * mm if core.any() else np.zeros(1)
             dev = np.r_[d1, d2]
             n_in = max(1, round(1.0 / mm))
             inner_w = Q["w"][n_in:-n_in] if len(Q["w"]) > 2 * n_in else Q["w"]

@@ -1,0 +1,153 @@
+{
+ "_about": "Layer (c) of the ChatGPT peacock: inner parts. Lines are found automatically inside each region (picture pixels) by good continuation at junctions; closed rings (drops, feather eyes) are left for layer (d). One width per part (A-076: inner lines 1.6 mm). 13 Dec 2026 (A-080). Wing: one scale arc clicked (the automatic step missed it at a junction blob). Tail: the feather eyes (cream and blue, grown 2.2 mm to cover their rings) are left for layer (d) ('skip_around').",
+ "chest_bands": {
+  "type": "inner",
+  "region": [
+   [
+    455,
+    690
+   ],
+   [
+    790,
+    690
+   ],
+   [
+    835,
+    790
+   ],
+   [
+    800,
+    1000
+   ],
+   [
+    850,
+    1080
+   ],
+   [
+    905,
+    1170
+   ],
+   [
+    885,
+    1265
+   ],
+   [
+    720,
+    1265
+   ],
+   [
+    560,
+    1235
+   ],
+   [
+    470,
+    1100
+   ],
+   [
+    445,
+    900
+   ]
+  ]
+ },
+ "wing": {
+  "type": "inner",
+  "region": [
+   [
+    800,
+    760
+   ],
+   [
+    1000,
+    715
+   ],
+   [
+    1210,
+    800
+   ],
+   [
+    1430,
+    1080
+   ],
+   [
+    1300,
+    1145
+   ],
+   [
+    1000,
+    1165
+   ],
+   [
+    880,
+    1115
+   ],
+   [
+    785,
+    1000
+   ]
+  ],
+  "lines": [
+   [
+    [
+     1005,
+     1025
+    ],
+    [
+     1048,
+     1046
+    ]
+   ]
+  ]
+ },
+ "tail_feathers": {
+  "type": "inner",
+  "region": [
+   [
+    1000,
+    1165
+   ],
+   [
+    1300,
+    1145
+   ],
+   [
+    1430,
+    1085
+   ],
+   [
+    1610,
+    1250
+   ],
+   [
+    1760,
+    1650
+   ],
+   [
+    1710,
+    1910
+   ],
+   [
+    1450,
+    1925
+   ],
+   [
+    1150,
+    1885
+   ],
+   [
+    1050,
+    1600
+   ],
+   [
+    1000,
+    1350
+   ]
+  ],
+  "skip_around": {
+   "colours": [
+    "ivory",
+    "blue"
+   ],
+   "grow_mm": 2.2
+  }
+ }
+}

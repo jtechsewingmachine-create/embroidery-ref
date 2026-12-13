@@ -69,8 +69,13 @@ Step 2(b2) branch sent 13 Dec (A-079): `--parts p07_parts_b1.json --parts p07_pa
 `samples/redraw/p07_layer_b2_branch*`: feet + branch base = one shape in a clip loop, dark toe lines kept as gaps
 (the beak now keeps its mouth line and nostril the same way); other stems and scroll curls found automatically
 (`auto_strokes`: good continuation at junctions; rings and junction hooks dropped) with two clicked overrides; strokes
-keep the picture's width (min 1.6) and taper where it tapers; clicked lines trace the uncut skeleton. Next: (c) inner
-parts (chest bands, wing scales, wing feathers, tail feathers). Waiting for the owner's OK.
+keep the picture's width (min 1.6) and taper where it tapers; clicked lines trace the uncut skeleton. Owner: "yes continue".
+Step 2(c) inner parts sent 13 Dec (A-080): `--parts b1 --parts b2 --parts p07_parts_c.json`, `samples/redraw/p07_layer_c_inner*`:
+chest bands, wing scales + feathers, tail feathers as "inner" parts (auto strokes, one width 1.6); the tail's feather eyes
+fenced off (`skip_around` ivory+blue grown 2.2 mm) so eye rings wait for (d); tapers capped at 3 mm (a thin line is bolded,
+not tapered). Deviation is now measured against every gold centre line, and auto strokes use the uncut skeleton (the cut
+one shifted centres up to 0.66 mm); b2 regenerated (one stem re-added by click). One tail point at 0.308 mm (tight bend).
+Next: (d) details: pearls, drops, eye, feather eyes, flowers, drawn once and copied. Waiting for the owner's OK.
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many

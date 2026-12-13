@@ -1,5 +1,5 @@
 {
- "_about": "Layer (b2) of the ChatGPT peacock: the branch (stems, feet, scroll curls). The feet and the branch piece under them are one solid shape inside a clip loop (dark lines between the toes kept as gaps). Other strokes are found automatically inside the region (picture pixels) by good continuation at junctions; clicked lines override where needed. 13 Dec 2026 (A-079). Two stems are clicked by hand (left flower stem; the big S scroll from the junction round to its curl): automatic grouping doubled back at a junction blob there.",
+ "_about": "Layer (b2) of the ChatGPT peacock: the branch (stems, feet, scroll curls). The feet and the branch piece under them are one solid shape inside a clip loop (dark lines between the toes kept as gaps). Other strokes are found automatically inside the region (picture pixels) by good continuation at junctions; clicked lines override where needed. 13 Dec 2026 (A-079). Two stems are clicked by hand (left flower stem; the big S scroll from the junction round to its curl; the lower flower's stem to the bottom leaves, kept when strokes moved to the uncut skeleton, A-080): automatic grouping doubled back at a junction blob there.",
  "feet": {
   "type": "shape",
   "seed": [
@@ -160,6 +160,16 @@
     [
      481,
      1443
+    ]
+   ],
+   [
+    [
+     1036,
+     1650
+    ],
+    [
+     1068,
+     1692
     ]
    ]
   ]

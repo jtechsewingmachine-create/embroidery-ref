@@ -64,9 +64,9 @@ def polygons(mask, mm, min_area):
     return out
 
 
-def skeleton_lines(mask):
-    """Skeleton -> pixel polylines, split at junctions; closed loops kept whole."""
-    sk = skeletonize(mask)
+def skeleton_lines(mask, sk=None):
+    """Skeleton (of mask, or given) -> pixel polylines, split at junctions; closed loops kept whole."""
+    sk = skeletonize(mask) if sk is None else sk
     ys, xs = np.nonzero(sk)
     pts = set(zip(ys.tolist(), xs.tolist()))
     nb = lambda p: [(p[0] + dy, p[1] + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dy or dx) and (p[0] + dy, p[1] + dx) in pts]
