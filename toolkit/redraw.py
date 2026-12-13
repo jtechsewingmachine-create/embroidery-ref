@@ -21,7 +21,7 @@ from scipy.ndimage import gaussian_filter, gaussian_filter1d
 from skimage.measure import find_contours
 
 sys.path.insert(0, str(Path(__file__).parent))
-from trace_art import classify  # noqa: E402
+from trace_art import classify, skeleton_lines  # noqa: E402
 
 TOL, MAX_DEV, KINK_DEG = 0.05, 0.3, 3.0      # mm fit tolerance; allowed deviation (A-075); tangent break at a joint
 CORNER_DEG, HOLE_MIN, HOLE_W, SOLID_FROM, SOLID_RUN, TIP_RUN = 45.0, 3.0, 1.0, 3.0, 3.0, 9.0   # deg; mm2; mm; band over SOLID_FROM mm for over
@@ -443,14 +443,13 @@ def line_network(img, height_mm, exclude=None):
     k3 = np.ones((3, 3), np.uint8)
     gold = cv2.morphologyEx(m["gold"].astype(np.uint8), cv2.MORPH_CLOSE, k3)
     band = cv2.morphologyEx((m["gold"] | m["dark"]).astype(np.uint8), cv2.MORPH_CLOSE, k3)
-    sk = skeletonize(gold > 0)
-    if exclude is not None:
-        sk &= ~exclude
-    return dict(m=m, mm=mm, sk=sk, band=band, gold=gold,
+    sk_full = skeletonize(gold > 0)
+    sk = sk_full & ~exclude if exclude is not None else sk_full
+    return dict(m=m, mm=mm, sk=sk, sk_full=sk_full, band=band, gold=gold,
                 seen_w=cv2.distanceTransform(band, cv2.DIST_L2, 5) * 2 * mm)
 
 
-def trace(sk, seeds):
+def trace(sk, seeds, mm=0.085):
     """Follow the skeleton through the seed points in order (shortest route between consecutive seeds) -> (N, 2) x, y."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import dijkstra
@@ -467,19 +466,35 @@ def trace(sk, seeds):
     g = coo_matrix((np.concatenate(wts), (np.concatenate(rows), np.concatenate(cols))), shape=(len(ys),) * 2).tocsr()
     pts = np.c_[xs, ys]
     snap = [int(np.argmin(np.hypot(*(pts - np.array(s)).T))) for s in seeds]
-    path = [snap[0]]
+    out = [pts[snap[0]].astype(float)[None]]
     for a, b in zip(snap, snap[1:]):
-        dist, pred = dijkstra(g, directed=False, indices=a, return_predecessors=True)
-        if not np.isfinite(dist[b]):
-            raise ValueError("no gold line joins %s and %s" % (pts[a].tolist(), pts[b].tolist()))
-        seg, v = [], b
-        while v != a:
-            seg.append(v)
-            v = pred[v]
-        path += seg[::-1]
-    return pts[path].astype(float)
+        while True:
+            dist, pred = dijkstra(g, directed=False, indices=a, return_predecessors=True)
+            if np.isfinite(dist[b]):
+                break
+            # the line is cut (an outline band crosses it): bridge the smallest gap towards b, if short
+            reach = np.nonzero(np.isfinite(dist))[0]
+            to_b = dijkstra(g, directed=False, indices=b)
+            other = np.nonzero(np.isfinite(to_b))[0]
+            d = np.hypot(*(pts[reach][:, None, :] - pts[other][None, :, :]).transpose(2, 0, 1))
+            i, j = np.unravel_index(np.argmin(d), d.shape)
+            if d[i, j] * mm > BRIDGE_MM:
+                raise ValueError("no gold line joins %s and %s" % (pts[a].tolist(), pts[b].tolist()))
+            out.append(_walk(pred, a, reach[i], pts))
+            a = other[j]
+        out.append(_walk(pred, a, b, pts))
+    return np.vstack(out)
 
 
+def _walk(pred, a, b, pts):
+    seg, v = [], b
+    while v != a:
+        seg.append(v)
+        v = pred[v]
+    return pts[seg[::-1] + [] if seg else [a]].astype(float)
+
+
+BRIDGE_MM = 1.5                      # a traced line may jump a cut this long (an outline band crossing it)
 OVERLAP_MM, REACH_MM, CONE_DEG = 0.3, 2.5, 60.0   # overlap at joins; furthest an end looks for its join, how far off
 
 
@@ -509,13 +524,77 @@ def width_profile(path, net, edge_mm):
 def shape_region(net, exclude, seed, clip=None):
     """A solid gold part (beak): the gold + dark region containing seed, minus pixels already drawn, inside the
     clip polygon (a rough loop drawn round the part, so it cannot run into the lines it touches)."""
-    reg = (net["band"] > 0) & ~exclude
+    inner_dark = net["m"]["dark"] & (cv2.distanceTransform(net["band"], cv2.DIST_L2, 5) * net["mm"] > 0.45)
+    reg = (net["band"] > 0) & ~exclude & ~inner_dark      # dark lines inside the part (toes, mouth) stay as gaps
     if clip is not None:
         lasso = np.zeros_like(net["band"])
         cv2.fillPoly(lasso, [np.array(clip, np.int32)], 1)
         reg &= lasso > 0
-    n, lab = cv2.connectedComponents(reg.astype(np.uint8), connectivity=4)
-    return lab == lab[seed[1], seed[0]]
+    n, lab = cv2.connectedComponents(reg.astype(np.uint8), connectivity=8)
+    keep = [lab[seed[1], seed[0]]] + ([] if clip is None else          # every piece of the part inside the loop
+            [i for i in range(1, n) if (lab == i).sum() * net["mm"] ** 2 > 2.0])
+    return np.isin(lab, [k for k in keep if k])
+
+
+def auto_strokes(net, region, exclude, mm, pair_deg=45.0, node_mm=0.8, spur_mm=0.6, min_mm=1.5):
+    """Gold strokes inside a region, found by good continuation: skeleton pieces meeting at a junction are one
+    stroke when they continue each other within pair_deg (the straightest pairs first). -> list of (N, 2) x, y."""
+    from scipy.spatial import cKDTree
+    lasso = np.zeros(net["gold"].shape, np.uint8)
+    cv2.fillPoly(lasso, [np.array(region, np.int32)], 1)
+    mask = (net["gold"] > 0) & (lasso > 0) & ~exclude
+    chains = [np.array(c, float)[:, ::-1] for c in skeleton_lines(mask) if len(c) > 1]
+    length = lambda c: np.linalg.norm(np.diff(c, axis=0), axis=1).sum() * mm
+    ends = np.array([c[i] for c in chains for i in (0, -1)])
+    tree = cKDTree(ends)
+    deg = np.array([len(tree.query_ball_point(e, node_mm / mm)) for e in ends])
+    keep = [i for i, c in enumerate(chains) if length(c) >= spur_mm or (deg[2 * i] > 1 and deg[2 * i + 1] > 1)]
+    chains = [chains[i] for i in keep if length(chains[i]) >= 0.3]
+    ends = np.array([c[i] for c in chains for i in (0, -1)])
+    tree = cKDTree(ends)
+    k = max(3, round(0.5 / mm))
+    tang = np.array([_unit(c[min(k, len(c) - 1)] - c[0]) if i == 0 else _unit(c[max(-k - 1, -len(c))] - c[-1])
+                     for c in chains for i in (0, -1)])           # pointing from the end into its chain
+    cand = []
+    for a in range(len(ends)):
+        for b in tree.query_ball_point(ends[a], node_mm / mm):
+            if b > a and b // 2 != a // 2:
+                ang = np.degrees(np.arccos(np.clip(tang[a] @ -tang[b], -1, 1)))
+                if ang < pair_deg:
+                    cand.append((ang, a, b))
+    partner = {}
+    for ang, a, b in sorted(cand):
+        if a not in partner and b not in partner:
+            partner[a], partner[b] = b, a
+    used, out = set(), []
+
+    def walk(a):
+        seq = []
+        while a is not None and a // 2 not in used:
+            used.add(a // 2)
+            seq.append(chains[a // 2] if a % 2 == 0 else chains[a // 2][::-1])
+            a = partner.get(a ^ 1)
+        return np.vstack(seq)
+
+    for a in range(len(ends)):
+        if a // 2 not in used and a not in partner:
+            out.append(walk(a))
+    for i in range(len(chains)):
+        if i not in used:
+            out.append(walk(2 * i))
+    # rings (flower centres) belong to their flower, and short hooks that fold back are junction blobs: not strokes
+    span = lambda c: np.linalg.norm(c[-1] - c[0]) * mm
+    return [c for c in out if length(c) >= min_mm and span(c) > max(2.0, 0.25 * length(c))]
+
+
+def centres_of(raw, skip, shape):
+    """Raster of all traced paths except part `skip` (so auto strokes do not re-find clicked lines)."""
+    m = np.zeros(shape, np.uint8)
+    for n, ps in raw.items():
+        if n != skip:
+            for p in ps:
+                cv2.polylines(m, [p.round().astype(np.int32)], False, 1, 3)
+    return m
 
 
 def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
@@ -525,18 +604,30 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
     max(W, the picture's median). A shape is a solid gold part redrawn by its edge, like the outline."""
     net = line_network(img, height_mm, exclude=exclude)
     mm, edge = net["mm"], 0.34
-    raw = {n: [trace(net["sk"], s) for s in P.get("lines", [])] for n, P in parts.items()}
+    raw = {n: [trace(net["sk_full"], s, mm) for s in P.get("lines", [])] for n, P in parts.items()}   # clicks say which line
+    lines_px = max(3, round(W / mm))
+    drawn = exclude | (cv2.dilate(centres_of(raw, None, exclude.shape), np.ones((lines_px, lines_px), np.uint8)) > 0)
+    regions = {n: shape_region(net, drawn, P["seed"], P.get("clip")) for n, P in parts.items() if P["type"] == "shape"}
+    for r_ in regions.values():
+        drawn |= cv2.dilate(r_.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    for n, P in parts.items():
+        if P["type"] == "strokes":
+            raw[n] += auto_strokes(net, P["region"], drawn, mm)
     centres = outline_centre.copy()
     for n, ps in raw.items():
         for p in ps:
             cv2.polylines(centres, [p.round().astype(np.int32)], False, 1, 3)
+    for r_ in regions.values():                           # lines may join onto a shape, 0.5 mm inside its edge
+        centres |= cv2.erode(r_.astype(np.uint8), np.ones((2 * round(0.5 / mm) + 1,) * 2, np.uint8))
     out = {}
     for name, spec in parts.items():
         P = out[name] = {"type": spec["type"], "paths": []}
         if spec["type"] == "shape":
-            reg = shape_region(net, exclude, spec["seed"], spec.get("clip"))
+            reg = regions[name]
             soft = gaussian_filter(reg.astype(np.float32), 1.0)
             for c in find_contours(soft, 0.5):
+                if np.linalg.norm(np.diff(c, axis=0), axis=1).sum() * mm < 1.0:
+                    continue                               # a speck, not a line or hole of the part
                 q, closed = resample(c[:, ::-1], 1.0)
                 q = np.c_[gaussian_filter1d(q[:, 0], 1.5, mode="wrap"), gaussian_filter1d(q[:, 1], 1.5, mode="wrap")]
                 corners = find_corners(q, max(3, round(0.5 / mm)), CORNER_DEG)
@@ -555,19 +646,19 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
             q = np.c_[gaussian_filter1d(q[:, 0], 3, mode="nearest"), gaussian_filter1d(q[:, 1], 3, mode="nearest")]
             corners = find_corners(q, max(3, round(0.5 / mm)), CORNER_DEG, closed=False) if len(q) > 12 else []
             segs = fit_path(q, False, corners, 0.06 / mm)
-            k = min(6, len(q) - 1)
-            ea, ja = join_end(q[0], _unit(q[0] - q[k]), txy, tree, mm, w_part)
-            eb, jb = join_end(q[-1], _unit(q[-1] - q[-1 - k]), txy, tree, mm, w_part)
+            ta, tb = -_unit(bez_d(segs[0], [0.0])[0]), _unit(bez_d(segs[-1], [1.0])[0])   # the curve's own end directions
+            ea, ja = join_end(q[0], ta, txy, tree, mm, w_part)
+            eb, jb = join_end(q[-1], tb, txy, tree, mm, w_part)
             line = lambda u, v: np.array([u, u + (v - u) / 3, u + 2 * (v - u) / 3, v])
             segs = [line(ea, q[0])] + segs + [line(q[-1], eb)]
             pts = np.vstack([ea, q, eb])
             corners = [0] + [c + 1 for c in corners] + [len(pts) - 1]
-            for i, (t_end, e, j) in enumerate(((_unit(q[0] - q[k]), ea, ja), (_unit(q[-1] - q[-1 - k]), eb, jb))):
-                pe = q[0] if i == 0 else q[-1]
-                if j == "joined" and _unit(e - pe) @ t_end < np.cos(np.radians(KINK_DEG)):
-                    corners.append(1 if i == 0 else len(pts) - 2)   # a join that turns: a corner on purpose
-            w = np.full(len(pts), w_part)
+            corners += [1] * (ja == "joined") + [len(pts) - 2] * (jb == "joined")   # a join is a corner on purpose
             pic_w = gaussian_filter1d(width_profile(pts, net, edge), 3, mode="nearest")
+            if spec["type"] == "strokes":                  # a stroke keeps the picture's own width along it
+                w = np.maximum(W, gaussian_filter1d(width_profile(pts, net, edge), max(1, round(0.6 / mm)), mode="nearest"))
+            else:
+                w = np.full(len(pts), w_part)
             taper = np.zeros(len(pts), bool)
             for j, order in ((ja, np.arange(len(pts))), (jb, np.arange(len(pts))[::-1])):
                 if j != "free end":
@@ -575,11 +666,20 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
                 full = np.nonzero(pic_w[order] >= 0.8 * w_part)[0]       # where the picture's line is full width
                 n = full[0] if len(full) else 0
                 if n > 2:                                                # the picture tapers this end: so do we
-                    w[order[:n]] = w_part * np.linspace(0.3, 1.0, n)
+                    w[order[:n]] = w[order[n]] * np.linspace(0.3, 1.0, n)
                     taper[order[:n]] = True
             P["paths"].append({"pts": pts, "closed": False, "corners": sorted(set(corners)), "segs": segs,
                                "w": w, "taper": taper, "joins": [ja, jb], "skeleton": p})
     return dict(net=net, mm=mm, parts=out)
+
+
+def part_masks(P, shape, mm):
+    """Rasters of a part: one per line; a shape's outlines filled together, so its holes stay open."""
+    if P["type"] != "shape":
+        return [stroke_mask(Q, shape, mm) for Q in P["paths"]]
+    m = np.zeros(shape, np.uint8)
+    cv2.fillPoly(m, [sample_segs(Q["segs"]).round().astype(np.int32) for Q in P["paths"]], 1)
+    return [m > 0]
 
 
 def stroke_mask(P, shape, mm):
@@ -629,7 +729,7 @@ def parts_checks(res):
                          "width_mm": [round(float(inner_w.min()), 2), round(float(np.median(Q["w"])), 2), round(float(inner_w.max()), 2)]})
         out[name] = {"type": P["type"], "paths": rows}
     ok = all(r["dev_max_mm"] <= MAX_DEV and r["kinks"] == 0 for p in out.values() for r in p["paths"])
-    ok &= all(r["width_mm"][0] >= 1.5 for p in out.values() if p["type"] == "line" for r in p["paths"])
+    ok &= all(r["width_mm"][0] >= 1.5 for p in out.values() if p["type"] != "shape" for r in p["paths"])
     return {"parts": out, "pass": bool(ok)}
 
 
@@ -643,12 +743,13 @@ def parts_overlay(img, r_a, band_a, res):
     over[ring] = (200, 200, 200)
     clean[ring] = (55, 175, 212)
     for name, P in res["parts"].items():
-        for Q in P["paths"]:
-            m = stroke_mask(Q, band_a.shape, mm)
-            over[m] = (255, 200, 0)
+        for m in part_masks(P, band_a.shape, mm):
+            over[m] = (200, 200, 200) if name in res.get("context", ()) else (255, 200, 0)
             clean[m] = (40, 150, 190) if P["type"] == "shape" else (55, 175, 212)
     pic = cv2.addWeighted(over, 0.6, pic, 0.4, 0)
     for name, P in res["parts"].items():
+        if name in res.get("context", ()):
+            continue
         for Q in P["paths"]:
             d = sample_segs(Q["segs"]).round().astype(np.int32)
             cv2.polylines(pic, [d], Q["closed"], (0, 0, 0), 1, cv2.LINE_AA)
@@ -666,15 +767,20 @@ def parts_svg(res, r_a, path, layer):
     mm, (h, w) = res["mm"], r_a["ink"].shape
     body = []
     for name, P in res["parts"].items():
+        if name in res.get("context", ()):
+            continue
         body.append('<g id="%s" data-type="%s">' % (name, P["type"]))
         for i, Q in enumerate(P["paths"]):
-            if P["type"] == "shape":                       # a solid part: its edge, filled
-                body.append('<path id="%s_%d" d="%s" style="fill:#b8860b;stroke:none"/>' % (name, i, svg_path(Q["segs"], mm)))
+            if P["type"] == "shape":                       # a solid part: all its edges in one path, holes open
+                if i == 0:
+                    body.append('<path id="%s" d="%s" style="fill:#b8860b;fill-rule:evenodd;stroke:none"/>'
+                                % (name, " ".join(svg_path(R["segs"], mm) for R in P["paths"])))
             else:
                 d = svg_path(Q["segs"], mm)
                 d = d if Q["closed"] else d[:-2]
-                body.append('<path id="%s_%d" d="%s" style="fill:none;stroke:#d4af37;stroke-width:%.2f;stroke-linecap:round"/>'
-                            % (name, i, d, float(Q["w"][0])))
+                body.append('<path id="%s_%d" d="%s" data-width-mm="%s" style="fill:none;stroke:#d4af37;stroke-width:%.2f;'
+                            'stroke-linecap:round"/>' % (name, i, d, " ".join("%.2f" % v for v in Q["w"][::10]),
+                                                         float(np.median(Q["w"]))))
         body.append("</g>")
     Path(path).write_text('<svg xmlns="http://www.w3.org/2000/svg" width="%.2fmm" height="%.2fmm" viewBox="0 0 %.3f %.3f">\n'
                           '<g id="%s">\n%s\n</g>\n</svg>\n' % (w * mm, h * mm, w * mm, h * mm, layer, "\n".join(body)))
@@ -686,7 +792,8 @@ def main(argv=None):
     ap.add_argument("image")
     ap.add_argument("--height", type=float, required=True, help="final design height in mm")
     ap.add_argument("-o", "--out", required=True, help="output path prefix")
-    ap.add_argument("--parts", help="parts JSON (layer parts): points clicked along each line")
+    ap.add_argument("--parts", action="append", default=[],
+                    help="parts JSON (layer parts); repeat it: earlier files are approved layers, drawn as context")
     ap.add_argument("--zoom", action="append", default=[], metavar="NAME:X0,Y0,X1,Y1", help="pixel box to enlarge 3x")
     a = ap.parse_args(argv)
     img = cv2.cvtColor(cv2.imread(a.image), cv2.COLOR_BGR2RGB)
@@ -698,10 +805,17 @@ def main(argv=None):
         write_svg(r, a.out + ".svg")
         pic, clean = overlay(img, r, band, solid, chk)
     else:
-        parts = {k: v for k, v in json.loads(Path(a.parts).read_text()).items() if not k.startswith("_")}
+        parts, context = {}, set()
+        for i, f in enumerate(a.parts):
+            got = {k: v for k, v in json.loads(Path(f).read_text()).items() if not k.startswith("_")}
+            if i < len(a.parts) - 1:
+                context |= set(got)
+            parts.update(got)
         res = parts_layer(img, a.height, parts, band, outline_centre(r, r["band_all"]), r["W"])
         chk = parts_checks(res)
-        parts_svg(res, r, a.out + ".svg", Path(a.parts).stem)
+        chk["parts"] = {k: v for k, v in chk["parts"].items() if k not in context}   # report this layer only
+        res["context"] = context
+        parts_svg(res, r, a.out + ".svg", Path(a.parts[-1]).stem)
         pic, clean = parts_overlay(img, r, band, res)
     cv2.imwrite(a.out + "_overlay.png", np.hstack([pic, np.full((pic.shape[0], 8, 3), 255, np.uint8), clean]))
     for z in a.zoom:

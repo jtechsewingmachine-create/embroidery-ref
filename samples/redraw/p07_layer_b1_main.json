@@ -182,11 +182,43 @@
    "paths": [
     {
      "closed": true,
-     "length_mm": 35.1,
-     "segments": 18,
-     "corners": 7,
+     "length_mm": 36.1,
+     "segments": 26,
+     "corners": 9,
      "dev_max_mm": 0.061,
-     "dev_p95_mm": 0.046,
+     "dev_p95_mm": 0.045,
+     "kinks": 0,
+     "ends": [],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "closed": true,
+     "length_mm": 5.1,
+     "segments": 5,
+     "corners": 2,
+     "dev_max_mm": 0.049,
+     "dev_p95_mm": 0.041,
+     "kinks": 0,
+     "ends": [],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "closed": true,
+     "length_mm": 21.1,
+     "segments": 10,
+     "corners": 2,
+     "dev_max_mm": 0.053,
+     "dev_p95_mm": 0.043,
      "kinks": 0,
      "ends": [],
      "tapered_mm": 0.0,
