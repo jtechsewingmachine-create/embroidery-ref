@@ -212,3 +212,25 @@ def test_redraw_outline_fits_smooth_curves_with_corners_only_at_corners():
     corners = sorted(p["corners"] for p in chk["paths"])
     assert corners == [0, 4]                                       # circle: none; square: its 4 corners
     assert all(p["dev_max_mm"] < 0.1 and p["kinks"] == 0 for p in chk["paths"])
+
+
+def test_redraw_parts_follow_lines_and_join_t_junction():
+    import cv2
+    import numpy as np
+    import redraw as rd
+    img = np.full((600, 600, 3), 255, np.uint8)                    # 0.1 mm/px at 40 mm (art 100..499)
+    img[100:500, 100:500] = (34, 94, 163)                           # blue panel
+    tee = (((120, 300), (480, 300)), ((300, 120), (300, 300)))      # a T: horizontal, and a line ending on it
+    for colour, width in (((60, 42, 17), 16), ((213, 175, 65), 10)):   # 1.6 mm seen: dark edges, then gold on top
+        for a, b in tee:
+            cv2.line(img, a, b, colour, width)
+    none = np.zeros(img.shape[:2], bool)
+    parts = {"bar": {"type": "line", "lines": [[[125, 300], [475, 300]]]},
+             "stem": {"type": "line", "lines": [[[300, 125], [300, 280]]]}}
+    res = rd.parts_layer(img, 40.0, parts, none, none.astype(np.uint8), 1.6)
+    chk = rd.parts_checks(res)
+    assert chk["pass"]
+    stem = chk["parts"]["stem"]["paths"][0]
+    assert stem["ends"][1] == "joined" and stem["dev_max_mm"] < 0.15
+    end = res["parts"]["stem"]["paths"][0]["pts"][-1]
+    assert 300 <= end[1] <= 300 + 0.3 / 0.1 + 1                     # reaches the bar's centre, 0.3 mm past it

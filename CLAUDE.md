@@ -59,7 +59,13 @@ Progress: step 1 sent 13 Dec 2026 at 150 mm tall (the suggested size; the owner 
 `samples/redraw/p07_step1_150mm_*`; owner said "continue" (fixes taken as agreed). Step 2(a) outer outline sent 13 Dec
 (A-077): `toolkit/redraw.py outline`, `samples/redraw/p07_layer_a_outline*`: silhouette as Beziers within 0.065 mm,
 94 corners, outline satin 1.6 mm (picture's median), solid-gold edges (crest stems, beak, feet, branch, scrolls) left
-for layer (b); fix 9 dropped (the belly-branch slit stays 1.4-2.1 mm). Waiting for the owner's OK before layer (b).
+for layer (b); fix 9 dropped (the belly-branch slit stays 1.4-2.1 mm). Owner said "continue".
+Step 2(b1) peacock main parts sent 13 Dec (A-078): `redraw.py parts --parts samples/redraw/p07_parts_b1.json`,
+`samples/redraw/p07_layer_b1_main*`: lines are traced through clicked points (the parts JSON), one width per part
+(wing outline 2.4 as drawn, wing lower edge 1.8, others 1.6), ends joined to the nearest line with 0.3 mm overlap or
+tapered where the picture tapers; the beak is a shape (fenced by a clip loop). The layer (a) outline now runs the full
+ring; layer (b) parts are drawn over it where they take over. Next: (b2) the branch (stems, feet, scrolls), then (c).
+Waiting for the owner's OK.
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many
@@ -154,7 +160,8 @@ whether the controller accepts a DST with the extended header (thread colours).
   to sew at a given height (marked PNG, 3x zooms, JSON); outputs for the peacock in `samples/redraw/`
 - `toolkit/redraw.py`: redraw step 2 (A-075, A-077): `outline` = layer (a), the silhouette as smooth cubic Beziers
   (Schneider fit, corners only at real tips), outline satin rails at one width, overlay/zooms/SVG and checks
-  (deviation, open joints, kinks); later layers get their own subcommands
+  (deviation, open joints, kinks); `parts` = layers (b)/(c): lines traced through clicked points in a parts JSON,
+  joined to their neighbours, plus solid shapes (beak) fenced by a clip loop
 - `toolkit/trace_art.py`: P-06, flat artwork PNG (e.g. from ChatGPT, A-072) -> embroidery SVG: colour fills + zari outlines; then run digitise.py.
   Rejected for sellable work (A-075): use it only for a quick first look or to find colours and line positions
 - `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)
