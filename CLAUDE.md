@@ -120,8 +120,19 @@ A-085: part JSON `"dark_lines": true` -> dark brown bean stitch (1.2 mm, sewn la
 from antialias removed first), thin colour lines inside a detail (eye's maroon liner, magenta), own rims on drawn
 pearls (single run), beak holes sewn closed with the nostril loop and mouth centre line on top (beak = one satin),
 eye shine = 0.8 mm ivory tack x5. P07HEAD now 34.4 x 58.6 mm, 5,967 stitches, 7 colour blocks (ivory twice), 74 trims.
-Open: crest stems at 1.6 mm zari fill the narrow gaps between them (picture stems ~1 mm). Next: owner sews P07HEAD;
-then dark lines for the whole peacock (owner wants them everywhere).
+Open: crest stems at 1.6 mm zari fill the narrow gaps between them (picture stems ~1 mm).
+Owner (13 Dec evening): "a bit of imperfection in the eyes, rest is okay... now it's better, continue".
+A-086: eye outlines from the redraw's own smooth shapes (detail rims: almond, iris, flower dots, pearls), picture lines
+smoothed more; gold edges as single running 0.1 mm off the gold (bean beside the gold made every line ~1.4 mm wider);
+dark lines sewn nearest-first, trimmed only when the next starts > 1 mm away; zari lines and then the outline sewn
+nearest-first; details sewn after all fills (`_d` groups: a fill after a detail shrank the tail's blue eye centres);
+eye zari ring kept with dark lines on; satin pieces cut at a corner run on W/2 (feather tips showed cloth); satin stubs
+shorter than their width dropped (a 0.7 mm one broke Ink/Stitch); rungs cross the rails. `samples/redraw/p07_part_full.json`
+-> `samples/output/P07FULL.dst`: 122.8 x 150.2 mm, 51,645 stitches (zari 25,9xx), 10 colour blocks (7 threads), 501 trims,
+2 satin stitches 7.38 mm (split 7). P07HEAD rebuilt the same way (5,317 stitches, 49 trims). Weak point: the whole design
+reads heavier in gold than the picture (every line 1.6 mm zari + dark edge vs the picture's ~1.0 mm gold + 0.37 dark);
+options for the owner: 165 mm tall (field is 170), or thinner gold for inner details. Next: owner sews P07HEAD (the
+head gate of step 4) and decides on the gold weight before P07FULL is sewn.
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many

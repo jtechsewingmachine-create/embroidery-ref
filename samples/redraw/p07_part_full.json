@@ -1,0 +1,6 @@
+{
+ "_about": "Step 4 full design (A-075, A-086): the whole P-07 redraw in one hooping, with the picture's dark lines (owner: dark lines everywhere, as in the picture).",
+ "name": "full peacock",
+ "clip": [[0, 0], [2048, 0], [2048, 2048], [0, 2048]],
+ "dark_lines": true
+}
