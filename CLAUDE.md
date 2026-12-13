@@ -55,6 +55,9 @@ Redraw workflow (A-075). Do one step, show the owner, wait for his OK, then go o
 4. Stitch planning per part (order, satin direction, joins, trims), checked in the thread-width preview at zoom; then
    the owner sews one part (head and neck) first, sends photos, then the full design.
 
+Progress: step 1 sent 13 Dec 2026 at 150 mm tall (the suggested size; the owner left the size to us), A-076:
+`samples/redraw/p07_step1_150mm_*`. Waiting for the owner's OK on the proposed fixes before step 2.
+
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many
 short zigzag stitches); hand-built two-rail satins without rungs fanned out at every bend; maroon thread disappears
@@ -144,6 +147,8 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `toolkit/butta.py`: draws the paisley butta small motif, any size with --scale (P-03)
 - `toolkit/peacock_neck.py`: P-04, bridal U back-neck border (peacocks, lotus, temple diamonds, pearl string) from a customer-style reference
 - `toolkit/peacock_segment.py`: P-05, segment 1 of reference 1: one layered peacock (needs `pip install shapely`; front-to-back occlusion)
+- `toolkit/fit_check.py`: redraw step 1 (A-075, A-076): marks every line, dot and gap in a flat artwork picture too fine
+  to sew at a given height (marked PNG, 3x zooms, JSON); outputs for the peacock in `samples/redraw/`
 - `toolkit/trace_art.py`: P-06, flat artwork PNG (e.g. from ChatGPT, A-072) -> embroidery SVG: colour fills + zari outlines; then run digitise.py.
   Rejected for sellable work (A-075): use it only for a quick first look or to find colours and line positions
 - `samples/output/SATTEST1.dst`, `SATTEST2.dst`: satin cross-line test T-01 (copy 1 with B30 on, copy 2 with B30 off)

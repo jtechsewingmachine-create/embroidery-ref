@@ -171,3 +171,24 @@ def test_one_line_zari_at_satin_minimum_sews_as_satin(tmp_path):
     stitches = [s for s in pe.read(str(tmp_path / "z.dst")).stitches if s[2] == pe.STITCH]
     assert len(stitches) > 150  # running stitch at 2 mm would be about 20
     assert (tmp_path / "z.png").stat().st_size > 0
+
+
+def test_fit_check_measures_lines_dots_and_gaps(tmp_path):
+    import cv2
+    import numpy as np
+    import fit_check as fc
+    img = np.full((1000, 1000, 3), 255, np.uint8)                  # RGB, art 100..899 px tall -> 0.1 mm/px at 80 mm
+    img[100:900, 194:206] = (60, 42, 17)                            # gold line 0.8 mm with 0.2 mm dark edges
+    img[100:900, 196:204] = (213, 175, 65)
+    for x, r in ((500, 14), (534, 14), (700, 8)):                   # two 2.8 mm dots 0.6 mm apart, one 1.6 mm dot
+        cv2.circle(img, (x, 500), r, (60, 42, 17), -1)
+        cv2.circle(img, (x, 500), r - 4, (241, 230, 204), -1)
+    r = fc.measure(img, 80.0)
+    rep = fc.report(r, 80.0)
+    assert abs(rep["mm_per_px"] - 0.1) < 0.001
+    assert abs(rep["gold_line_core_mm_p10_p50_p90"][1] - 0.8) < 0.15
+    assert abs(rep["gold_line_seen_mm_p10_p50_p90"][1] - 1.2) < 0.15
+    assert rep["gold_line_length_mm"]["bolder"] > 70                # 1.2 mm as seen: a 1.6 mm satin is bolder
+    sizes = sorted(d["d_sewn"] for d in r["dots"])
+    assert len(sizes) == 3 and abs(sizes[0] - 1.6) < 0.3 and all(abs(s - 2.8) < 0.3 for s in sizes[1:])
+    assert rep["dots"]["under_min"] == 1 and rep["dots"]["gap_under_min"] == 2
