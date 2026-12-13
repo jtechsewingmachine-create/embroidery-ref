@@ -635,6 +635,54 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
     out = {}
     for name, spec in parts.items():
         P = out[name] = {"type": spec["type"], "paths": []}
+        if spec["type"] == "pearls":
+            lines = exclude.copy()                         # the lines as drawn so far, at their real widths
+            for P2 in out.values():
+                if P2["type"] not in ("pearls", "drops"):
+                    for m in part_masks(P2, lines.shape, mm):
+                        lines |= m
+            room = cv2.distanceTransform((~lines).astype(np.uint8), cv2.DIST_L2, 5)
+            placed = []
+            for row in spec["rows"]:
+                cs, curve = pearl_row(row["points"], row["d"], mm)
+                if "stagger" in row:                       # bricks: into the gaps of the row named
+                    other = placed[row["stagger"]]
+                    mids = (other[1:] + other[:-1]) / 2
+                    at = [int(np.argmin(np.hypot(*(curve - m).T))) for m in mids]
+                    cs = curve[[i for i in at if 0 < i < len(curve) - 1]]   # gaps beyond this row's ends: no pearl
+                if row.get("centre", True):               # a double row shares its band: it keeps the picture's rows
+                    moved = np.array([centre_between(c, curve, room, mm) for c in cs])
+                    for i in range(len(cs)):               # a move that brings a neighbour under the gap is undone
+                        nb = [j for j in (i - 1, i + 1) if 0 <= j < len(cs)]
+                        if all(np.hypot(*(moved[i] - (moved[j] if j < i else cs[j]))) * mm - row["d"] >= DOT_GAP_MM
+                               for j in nb):
+                            cs[i] = moved[i]
+                placed.append(cs)
+                for c in cs:
+                    P["paths"].append({"centre": c, "d": row["d"], "row": np.array(row["points"], float), "curve": curve,
+                                       "segs": circle_segs(c, row["d"] / 2 / mm)})
+            for x, y, d in spec.get("single", []):
+                P["paths"].append({"centre": np.array([x, y], float), "d": d, "segs": circle_segs((x, y), d / 2 / mm)})
+            continue
+        if spec["type"] == "drops":
+            masks = []
+            edge = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(0.34 / mm) + 1,) * 2)
+            for x, y in spec["seeds"]:                     # a drop = its own gold ring, filled, plus its dark edge
+                win = np.zeros_like(net["band"])
+                cv2.circle(win, (x, y), round(spec["reach_mm"] / mm), 1, -1)
+                n, lab, st, _ = cv2.connectedComponentsWithStats(((net["gold"] > 0) & ~drawn & (win > 0)).astype(np.uint8), 8)
+                ring = (lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8)
+                cs_, _ = cv2.findContours(ring, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+                cv2.drawContours(ring, cs_, -1, 1, -1)
+                masks.append(cv2.dilate(ring, edge) > 0)
+            cont, poses = teardrop_template(masks)
+            q, _ = resample(np.vstack([cont, cont[:1]]), 1.0)
+            tsegs = fit_path(q, True, find_corners(q, 4, CORNER_DEG), TOL / mm)      # the drop, drawn once
+            P["template_mm"] = [round(float(np.ptp(cont[:, 0]) * mm), 2), round(float(np.ptp(cont[:, 1]) * mm), 2)]
+            for (c, ang), m in zip(poses, masks):
+                segs = [place(sg, c, ang) for sg in tsegs]                          # and copied, turned to each drop
+                P["paths"].append({"centre": c, "angle": ang, "segs": segs, "picture": m})
+            continue
         if spec["type"] == "shape":
             reg = regions[name]
             soft = gaussian_filter(reg.astype(np.float32), 1.0)
@@ -689,6 +737,10 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
 
 def part_masks(P, shape, mm):
     """Rasters of a part: one per line; a shape's outlines filled together, so its holes stay open."""
+    if P["type"] in ("pearls", "drops"):
+        m = np.zeros(shape, np.uint8)
+        cv2.fillPoly(m, [sample_segs(Q["segs"]).round().astype(np.int32) for Q in P["paths"]], 1)
+        return [m > 0]
     if P["type"] != "shape":
         return [stroke_mask(Q, shape, mm) for Q in P["paths"]]
     m = np.zeros(shape, np.uint8)
@@ -723,7 +775,18 @@ def parts_checks(res):
     mm, out = res["mm"], {}
     ys, xs = np.nonzero(res["net"]["sk_full"])
     all_centres = cKDTree(np.c_[xs, ys])                  # every gold centre line in the picture
+    lines = np.zeros(res["net"]["band"].shape, bool)
+    for P in res["parts"].values():
+        if P["type"] not in ("pearls", "drops"):
+            for m in part_masks(P, lines.shape, mm):
+                lines |= m
+    if "ring" in res:
+        lines |= res["ring"]
+    clear = cv2.distanceTransform((~lines).astype(np.uint8), cv2.DIST_L2, 5) * mm   # mm to the nearest drawn line
     for name, P in res["parts"].items():
+        if P["type"] in ("pearls", "drops"):
+            out[name] = detail_checks(P, clear, mm)
+            continue
         rows = []
         for Q in P["paths"]:
             dense = sample_segs(Q["segs"])
@@ -747,9 +810,43 @@ def parts_checks(res):
                          "tapered_mm": round(float(Q.get("taper", np.zeros(1, bool)).sum() * mm), 1),
                          "width_mm": [round(float(inner_w.min()), 2), round(float(np.median(Q["w"])), 2), round(float(inner_w.max()), 2)]})
         out[name] = {"type": P["type"], "paths": rows}
-    ok = all(r["dev_max_mm"] <= MAX_DEV and r["kinks"] == 0 for p in out.values() for r in p["paths"])
-    ok &= all(r["width_mm"][0] >= 1.5 for p in out.values() if p["type"] != "shape" for r in p["paths"])
+    ok = all(r["dev_max_mm"] <= MAX_DEV and r["kinks"] == 0 for p in out.values() if "paths" in p for r in p["paths"])
+    ok &= all(r["width_mm"][0] >= 1.5 for p in out.values() if p["type"] not in ("shape",) and "paths" in p
+              for r in p["paths"])
+    ok &= all(p["pass"] for p in out.values() if "paths" not in p)
     return {"parts": out, "pass": bool(ok)}
+
+
+def detail_checks(P, clear, mm):
+    """Pearls: size, gap to the next pearl, the row curve against the picture's pearl centres, how far a pearl runs
+    under a drawn line. Drops: one size for all, shape against each picture drop, how far under a line."""
+    from scipy.spatial import cKDTree
+    Q = P["paths"]
+    c = np.array([q["centre"] for q in Q])
+    if P["type"] == "pearls":
+        d = np.array([q["d"] for q in Q])
+        others = lambda i: np.arange(len(c)) != i
+        gaps = [float((np.hypot(*(c[others(i)] - c[i]).T) * mm - (d[others(i)] + d[i]) / 2).min()) for i in range(len(c))]
+        row_dev = [float(cKDTree(q["curve"]).query(q["row"])[0].max() * mm) for q in Q if "row" in q]
+        under = [float(d[i] / 2 - clear[int(round(c[i][1])), int(round(c[i][0]))]) for i in range(len(c))]
+        rep = {"type": "pearls", "count": len(Q), "d_mm": sorted(set(float(x) for x in d)),
+               "gap_min_mm": round(min(gaps), 2), "row_curve_dev_max_mm": round(max(row_dev), 3) if row_dev else 0.0,
+               "under_lines_max_mm": round(max(under), 2)}
+        rep["pass"] = bool(min(d) >= DOT_MIN_MM and min(gaps) >= DOT_GAP_MM - 0.01 and rep["row_curve_dev_max_mm"] <= MAX_DEV
+                           and rep["under_lines_max_mm"] <= 0.3)
+        return rep
+    devs, under = [], []
+    for q in Q:
+        dense = sample_segs(q["segs"])
+        pic = max(find_contours(q["picture"].astype(np.float32), 0.5), key=len)[:, ::-1]
+        devs.append(float(np.r_[cKDTree(pic).query(dense)[0], cKDTree(dense).query(pic)[0]].max() * mm))
+        m = np.zeros(clear.shape, np.uint8)
+        cv2.fillPoly(m, [dense.round().astype(np.int32)], 1)
+        under.append(float(((m > 0) & (clear == 0)).sum() * mm * mm))
+    rep = {"type": "drops", "count": len(Q), "size_mm": P["template_mm"], "shape_dev_max_mm": round(max(devs), 3),
+           "shape_dev_each_mm": [round(v, 2) for v in devs], "under_lines_mm2": round(max(under), 2)}
+    rep["pass"] = bool(min(P["template_mm"]) >= DOT_MIN_MM and max(under) < 0.5)
+    return rep
 
 
 def parts_overlay(img, r_a, band_a, res):
@@ -764,10 +861,19 @@ def parts_overlay(img, r_a, band_a, res):
     for name, P in res["parts"].items():
         for m in part_masks(P, band_a.shape, mm):
             over[m] = (200, 200, 200) if name in res.get("context", ()) else (255, 200, 0)
-            clean[m] = (40, 150, 190) if P["type"] == "shape" else (55, 175, 212)
+            clean[m] = {"shape": (40, 150, 190), "pearls": (215, 235, 245)}.get(P["type"], (55, 175, 212))
     pic = cv2.addWeighted(over, 0.6, pic, 0.4, 0)
     for name, P in res["parts"].items():
+        if P["type"] in ("pearls", "drops"):               # small pieces: an edge so they read in the clean view
+            for Q in P["paths"]:
+                cv2.polylines(clean, [sample_segs(Q["segs"]).round().astype(np.int32)], True, (120, 120, 120), 1, cv2.LINE_AA)
         if name in res.get("context", ()):
+            continue
+        if P["type"] in ("pearls", "drops"):
+            for Q in P["paths"]:
+                cv2.polylines(pic, [sample_segs(Q["segs"]).round().astype(np.int32)], True, (0, 0, 0), 1, cv2.LINE_AA)
+                if "curve" in Q:
+                    cv2.polylines(pic, [Q["curve"].round().astype(np.int32)], False, (0, 0, 230), 1, cv2.LINE_AA)
             continue
         for Q in P["paths"]:
             d = sample_segs(Q["segs"]).round().astype(np.int32)
@@ -790,6 +896,13 @@ def parts_svg(res, r_a, path, layer):
             continue
         body.append('<g id="%s" data-type="%s">' % (name, P["type"]))
         for i, Q in enumerate(P["paths"]):
+            if P["type"] == "pearls":
+                body.append('<circle id="%s_%d" cx="%.3f" cy="%.3f" r="%.3f" style="fill:#f3ead2;stroke:none"/>'
+                            % (name, i, Q["centre"][0] * mm, Q["centre"][1] * mm, Q["d"] / 2))
+                continue
+            if P["type"] == "drops":
+                body.append('<path id="%s_%d" d="%s" style="fill:#d4af37;stroke:none"/>' % (name, i, svg_path(Q["segs"], mm)))
+                continue
             if P["type"] == "shape":                       # a solid part: all its edges in one path, holes open
                 if i == 0:
                     body.append('<path id="%s" d="%s" style="fill:#b8860b;fill-rule:evenodd;stroke:none"/>'
@@ -831,6 +944,7 @@ def main(argv=None):
                 context |= set(got)
             parts.update(got)
         res = parts_layer(img, a.height, parts, band, outline_centre(r, r["band_all"]), r["W"])
+        res["ring"] = r["band_all"]
         chk = parts_checks(res)
         chk["parts"] = {k: v for k, v in chk["parts"].items() if k not in context}   # report this layer only
         res["context"] = context
@@ -846,6 +960,68 @@ def main(argv=None):
                     [cv2.IMWRITE_JPEG_QUALITY, 90])
     Path(a.out + ".json").write_text(json.dumps(chk, indent=1))
     print(json.dumps({k: v for k, v in chk.items()}, indent=1))
+
+
+
+# ---------- layer (d): repeated details, drawn once and copied ----------
+
+DOT_MIN_MM, DOT_GAP_MM = 2.5, 1.0                         # step 1 limits (A-076)
+
+
+def circle_segs(c, r):
+    """A true circle as 4 cubic Beziers (kappa 0.5523)."""
+    k = 0.5523 * r
+    x, y = c
+    P = [(x + r, y), (x, y + r), (x - r, y), (x, y - r), (x + r, y)]
+    T = [(0, k), (-k, 0), (0, -k), (k, 0)]
+    return [np.array([P[i], np.add(P[i], T[i]), np.subtract(P[i + 1], T[(i + 1) % 4]), P[i + 1]], float) for i in range(4)]
+
+
+def pearl_row(points, d_mm, mm):
+    """Pearls of one row: the row's curve through the picture's pearl centres; the end pearls stay put and the rest are
+    spaced evenly along the curve, size d_mm, at least DOT_GAP_MM apart. -> centres (N, 2) px, curve (M, 2) px."""
+    from scipy.interpolate import splprep, splev
+    p = np.array(points, float)
+    tck, _ = splprep(p.T, s=len(p) * 2.0, k=min(3, len(p) - 1))
+    curve = np.array(splev(np.linspace(0, 1, 400), tck)).T
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(curve, axis=0), axis=1))]
+    n = int(s[-1] * mm // (d_mm + DOT_GAP_MM + 0.1)) + 1     # as many as fit with the gap (0.1 mm spare for centring)
+    at = np.linspace(0, s[-1], n)
+    return np.c_[np.interp(at, s, curve[:, 0]), np.interp(at, s, curve[:, 1])], curve
+
+
+def centre_between(c, curve, room, mm, reach_mm=0.5):
+    """Move a pearl across its row (up to reach_mm) to where it is furthest from the drawn lines."""
+    i = int(np.argmin(np.hypot(*(curve - c).T)))
+    t = _unit(curve[min(i + 1, len(curve) - 1)] - curve[max(i - 1, 0)])
+    nrm = np.array([-t[1], t[0]])
+    cand = [c + nrm * s for s in np.linspace(-reach_mm / mm, reach_mm / mm, 13)]
+    return max(cand, key=lambda q: room[int(round(q[1])), int(round(q[0]))])
+
+
+def teardrop_template(masks):
+    """One teardrop from several picture drops: each is centred, turned tip-up and averaged. -> (contour px (N, 2)
+    around the origin, tip-up), and for each drop its (centre, angle of its tip)."""
+    size = 160
+    acc, poses = np.zeros((size, size), np.float32), []
+    for m in masks:
+        ys, xs = np.nonzero(m)
+        c = np.array([xs.mean(), ys.mean()])
+        far = np.argmax(np.hypot(xs - c[0], ys - c[1]))      # the tip is the point furthest from the centre
+        ang = np.degrees(np.arctan2(ys[far] - c[1], xs[far] - c[0]))
+        poses.append((c, ang))
+        M = cv2.getRotationMatrix2D((float(c[0]), float(c[1])), ang + 90, 1.0)   # tip to straight up
+        M[:, 2] += size / 2 - c
+        acc += cv2.warpAffine(m.astype(np.float32), M, (size, size))
+    avg = gaussian_filter(acc / len(masks), 1.0)
+    cont = max(find_contours(avg, 0.5), key=len)[:, ::-1] - size / 2
+    return cont, poses
+
+
+def place(cont, c, ang):
+    a = np.radians(ang + 90)                                 # back from tip-up to the drop's own angle
+    R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+    return cont @ R.T + c
 
 
 if __name__ == "__main__":

@@ -75,7 +75,13 @@ chest bands, wing scales + feathers, tail feathers as "inner" parts (auto stroke
 fenced off (`skip_around` ivory+blue grown 2.2 mm) so eye rings wait for (d); tapers capped at 3 mm (a thin line is bolded,
 not tapered). Deviation is now measured against every gold centre line, and auto strokes use the uncut skeleton (the cut
 one shifted centres up to 0.66 mm); b2 regenerated (one stem re-added by click). One tail point at 0.308 mm (tight bend).
-Next: (d) details: pearls, drops, eye, feather eyes, flowers, drawn once and copied. Waiting for the owner's OK.
+Owner: "yes continue". Step 2(d1) chest pearls and drops sent 13 Dec (A-081): `p07_parts_d1.json` (types "pearls", "drops"),
+`samples/redraw/p07_layer_d1_pearls_drops*`: 6 rows + 1 single = 33 pearls (was 47), true circles on each row's curve,
+ends kept, even spacing, gap >= 1.03 mm, sizes 2.5/2.8/3.0; single rows centred between lines, the lower double row
+staggered (bricks) on its own curves; drops = one gold teardrop template per set (band 6, lower 3) copied and turned,
+shape within 0.13 mm of each picture drop. Open: 4 pearls run 0.31-0.37 mm under a band line (limit 0.3; neck row has
+1.73 mm of room). Next: (d2) feather eyes (15), head eye, flower centres, paisley ring, wing-top outline at 2.4 mm.
+Waiting for the owner's OK.
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many
