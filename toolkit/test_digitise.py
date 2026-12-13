@@ -234,3 +234,36 @@ def test_redraw_parts_follow_lines_and_join_t_junction():
     assert stem["ends"][1] == "joined" and stem["dev_max_mm"] < 0.15
     end = res["parts"]["stem"]["paths"][0]["pts"][-1]
     assert 300 <= end[1] <= 300 + 0.3 / 0.1 + 1                     # reaches the bar's centre, 0.3 mm past it
+
+
+def test_redraw_main_guard_is_last():
+    # functions appended after the guard are missing when the tool runs from the command line
+    from pathlib import Path
+    src = (Path(__file__).parent / "redraw.py").read_text().rstrip()
+    assert src.endswith('if __name__ == "__main__":\n    main()')
+
+
+def test_redraw_pearls_are_even_true_circles():
+    import numpy as np
+    import redraw as rd
+    mm = 0.1
+    pts = [[100 + 30 * i, 200 + 0.002 * (30 * i - 150) ** 2] for i in range(11)]  # a gentle arc (25 mm radius)
+    cs, curve = rd.pearl_row(pts, 2.5, mm)
+    gaps = np.hypot(*np.diff(cs, axis=0).T) * mm - 2.5
+    assert gaps.min() >= rd.DOT_GAP_MM - 0.01 and np.ptp(gaps) < 0.1      # even spacing, not touching
+    assert np.allclose(cs[0], pts[0], atol=2) and np.allclose(cs[-1], pts[-1], atol=2)   # end pearls kept
+    ring = rd.sample_segs(rd.circle_segs(cs[3], 12.5))
+    r = np.hypot(*(ring - cs[3]).T)
+    assert np.abs(r - 12.5).max() < 0.05                              # a true circle (Bezier error < 0.005 mm)
+
+
+def test_redraw_ellipse_ring_fits_within_tolerance():
+    import numpy as np
+    import redraw as rd
+    mm = 0.1
+    c = np.array([300.0, 300.0])
+    q = rd.ellipse_pts(c, 50, 38, 30)
+    dense = rd.sample_segs(rd.closed_fit(q, mm))
+    q = rd.ellipse_pts(c, 50, 38, 30, 5000)                           # the true ellipse, finely
+    from scipy.spatial import cKDTree
+    assert cKDTree(q).query(dense)[0].max() * mm < 0.05 and cKDTree(dense).query(q)[0].max() * mm < 0.05

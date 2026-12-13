@@ -632,9 +632,31 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
             cv2.polylines(centres, [p.round().astype(np.int32)], False, 1, 3)
     for r_ in regions.values():                           # lines may join onto a shape, 0.5 mm inside its edge
         centres |= cv2.erode(r_.astype(np.uint8), np.ones((2 * round(0.5 / mm) + 1,) * 2, np.uint8))
+    details = {}                                          # layer (d): measured from the picture, drawn once, copied
+    for n, P in parts.items():
+        if P["type"] == "eyes":
+            details[n] = feather_eyes(net, drawn, P, mm, W)
+        elif P["type"] == "ring":
+            details[n] = [{"parts": ring_detail(net, drawn, P, mm, W)}]
+        elif P["type"] == "head_eye":
+            got, d = head_eye(net, P, mm)
+            details[n] = [{"parts": got, "iris_mm": round(d, 2)}]
+    for items in details.values():                       # their gold rings are join targets too (feather spines)
+        for it in items:
+            for kind, segs, colour, *_ in it["parts"]:
+                if kind == "line":
+                    cv2.polylines(centres, [sample_segs(segs).round().astype(np.int32)], True, 1, 3)
     out = {}
     for name, spec in parts.items():
         P = out[name] = {"type": spec["type"], "paths": []}
+        if spec["type"] in ("eyes", "ring", "head_eye"):
+            for it in details[name]:
+                for kind, segs, colour, *pic in it["parts"]:
+                    pts = sample_segs(segs)
+                    P["paths"].append({"kind": kind, "segs": segs, "colour": colour, "w": np.full(len(pts), W),
+                                       "pts": pts, "picture": pic[0] if pic else None,
+                                       "item": {k: v for k, v in it.items() if k not in ("parts", "eye")}})
+            continue
         if spec["type"] == "pearls":
             lines = exclude.copy()                         # the lines as drawn so far, at their real widths
             for P2 in out.values():
@@ -666,7 +688,7 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
             continue
         if spec["type"] == "drops":
             masks = []
-            edge = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(0.34 / mm) + 1,) * 2)
+            rim = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(0.34 / mm) + 1,) * 2)
             for x, y in spec["seeds"]:                     # a drop = its own gold ring, filled, plus its dark edge
                 win = np.zeros_like(net["band"])
                 cv2.circle(win, (x, y), round(spec["reach_mm"] / mm), 1, -1)
@@ -674,7 +696,7 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
                 ring = (lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8)
                 cs_, _ = cv2.findContours(ring, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
                 cv2.drawContours(ring, cs_, -1, 1, -1)
-                masks.append(cv2.dilate(ring, edge) > 0)
+                masks.append(cv2.dilate(ring, rim) > 0)
             cont, poses = teardrop_template(masks)
             q, _ = resample(np.vstack([cont, cont[:1]]), 1.0)
             tsegs = fit_path(q, True, find_corners(q, 4, CORNER_DEG), TOL / mm)      # the drop, drawn once
@@ -695,7 +717,7 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
                 P["paths"].append({"pts": q, "closed": True, "corners": corners, "segs": fit_path(q, True, corners, TOL / mm),
                                    "w": np.zeros(len(q)), "joins": [], "skeleton": q, "region": reg})
             continue
-        w_part = max(W, round(float(np.median(np.concatenate([width_profile(p, net, edge) for p in raw[name]]))), 1))
+        w_part = spec.get("width") or max(W, round(float(np.median(np.concatenate([width_profile(p, net, edge) for p in raw[name]]))), 1))
         for p in raw[name]:
             own = np.zeros_like(centres)                   # a line does not join itself
             cv2.polylines(own, [p.round().astype(np.int32)], False, 1, 9)
@@ -737,6 +759,20 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
 
 def part_masks(P, shape, mm):
     """Rasters of a part: one per line; a shape's outlines filled together, so its holes stay open."""
+    if P["type"] in ("eyes", "ring", "head_eye"):
+        out = []
+        for Q in P["paths"]:
+            if Q["kind"] == "line":
+                out.append(stroke_mask(Q, shape, mm))
+            else:
+                m = np.zeros(shape, np.uint8)
+                d = sample_segs(Q["segs"]).round().astype(np.int32)
+                if Q["kind"] == "fill":
+                    cv2.fillPoly(m, [d], 1)
+                else:
+                    cv2.polylines(m, [d], False, 1, max(1, round(0.4 / mm)))
+                out.append(m > 0)
+        return out
     if P["type"] in ("pearls", "drops"):
         m = np.zeros(shape, np.uint8)
         cv2.fillPoly(m, [sample_segs(Q["segs"]).round().astype(np.int32) for Q in P["paths"]], 1)
@@ -787,6 +823,9 @@ def parts_checks(res):
         if P["type"] in ("pearls", "drops"):
             out[name] = detail_checks(P, clear, mm)
             continue
+        if P["type"] in ("eyes", "ring", "head_eye"):
+            out[name] = small_checks(P, all_centres, mm)
+            continue
         rows = []
         for Q in P["paths"]:
             dense = sample_segs(Q["segs"])
@@ -810,11 +849,45 @@ def parts_checks(res):
                          "tapered_mm": round(float(Q.get("taper", np.zeros(1, bool)).sum() * mm), 1),
                          "width_mm": [round(float(inner_w.min()), 2), round(float(np.median(Q["w"])), 2), round(float(inner_w.max()), 2)]})
         out[name] = {"type": P["type"], "paths": rows}
-    ok = all(r["dev_max_mm"] <= MAX_DEV and r["kinks"] == 0 for p in out.values() if "paths" in p for r in p["paths"])
-    ok &= all(r["width_mm"][0] >= 1.5 for p in out.values() if p["type"] not in ("shape",) and "paths" in p
-              for r in p["paths"])
-    ok &= all(p["pass"] for p in out.values() if "paths" not in p)
-    return {"parts": out, "pass": bool(ok)}
+    return {"parts": out, "pass": all(part_ok(p) for p in out.values())}
+
+
+def part_ok(p):
+    if "paths" not in p:
+        return bool(p["pass"])
+    return all(r["dev_max_mm"] <= MAX_DEV and r["kinks"] == 0 and (p["type"] == "shape" or r["width_mm"][0] >= 1.5)
+               for r in p["paths"])
+
+
+EYE_COPY_TOL_MM = 0.4     # a copied eye may differ this much in size from its picture eye (evenness over copying)
+
+
+def small_checks(P, all_centres, mm):
+    """Feather eyes: size of each copy against its picture eye, blue in view. Rings: centre line on the picture's
+    gold. Head eye: shape against the picture's eye, iris size."""
+    from scipy.spatial import cKDTree
+    rep = {"type": P["type"]}
+    if P["type"] == "eyes":
+        items = [Q["item"] for Q in P["paths"] if Q["kind"] == "line"]
+        rep.update(count=len(items), sizes_mm=sorted({tuple(i["size_mm"]) for i in items}),
+                   size_dev_max_mm=max(i["dev_mm"] for i in items), blue_seen_min_mm=min(i["blue_seen_mm"] for i in items),
+                   blue_moved_max_mm=max(i["blue_moved_mm"] for i in items))
+        rep["pass"] = bool(rep["size_dev_max_mm"] <= EYE_COPY_TOL_MM and rep["blue_seen_min_mm"] >= BLUE_MIN_MM)
+        return rep
+    devs, dots = [], []
+    for Q in P["paths"]:
+        dense = sample_segs(Q["segs"])
+        if Q["kind"] == "line":
+            devs.append(float(all_centres.query(dense)[0].max() * mm))
+        elif Q["picture"] is not None:
+            devs.append(float(np.r_[cKDTree(Q["picture"]).query(dense)[0], cKDTree(dense).query(Q["picture"])[0]].max() * mm))
+        elif Q["kind"] == "fill":
+            dots.append(round(float(np.ptp(dense[:, 0]) * mm), 2))
+    rep.update(dev_max_mm=round(max(devs), 3) if devs else 0.0, dots_mm=dots)
+    if "iris_mm" in P["paths"][0]["item"]:
+        rep["iris_mm"] = P["paths"][0]["item"]["iris_mm"]
+    rep["pass"] = bool(rep["dev_max_mm"] <= MAX_DEV and all(d >= DOT_MIN_MM - 0.01 for d in dots))
+    return rep
 
 
 def detail_checks(P, clear, mm):
@@ -858,20 +931,27 @@ def parts_overlay(img, r_a, band_a, res):
     ring = r_a.get("band_all", band_a)
     over[ring] = (200, 200, 200)
     clean[ring] = (55, 175, 212)
+    thread = {"gold": (55, 175, 212), "ivory": (205, 232, 244), "blue": (168, 95, 31), "maroon": (91, 24, 194),
+              "dark": (40, 40, 40)}
     for name, P in res["parts"].items():
-        for m in part_masks(P, band_a.shape, mm):
+        masks = part_masks(P, band_a.shape, mm)
+        for k, m in enumerate(masks):
             over[m] = (200, 200, 200) if name in res.get("context", ()) else (255, 200, 0)
-            clean[m] = {"shape": (40, 150, 190), "pearls": (215, 235, 245)}.get(P["type"], (55, 175, 212))
+            if P["type"] in ("eyes", "ring", "head_eye"):
+                clean[m] = thread[P["paths"][k]["colour"]]
+            else:
+                clean[m] = {"shape": (40, 150, 190), "pearls": (205, 232, 244)}.get(P["type"], (55, 175, 212))
     pic = cv2.addWeighted(over, 0.6, pic, 0.4, 0)
     for name, P in res["parts"].items():
-        if P["type"] in ("pearls", "drops"):               # small pieces: an edge so they read in the clean view
+        if P["type"] in ("pearls", "drops", "eyes", "ring", "head_eye"):   # small pieces: an edge so they read
             for Q in P["paths"]:
-                cv2.polylines(clean, [sample_segs(Q["segs"]).round().astype(np.int32)], True, (120, 120, 120), 1, cv2.LINE_AA)
+                if Q.get("kind") != "run":                     # a running line is its own edge
+                    cv2.polylines(clean, [sample_segs(Q["segs"]).round().astype(np.int32)], True, (120, 120, 120), 1, cv2.LINE_AA)
         if name in res.get("context", ()):
             continue
-        if P["type"] in ("pearls", "drops"):
+        if P["type"] in ("pearls", "drops", "eyes", "ring", "head_eye"):
             for Q in P["paths"]:
-                cv2.polylines(pic, [sample_segs(Q["segs"]).round().astype(np.int32)], True, (0, 0, 0), 1, cv2.LINE_AA)
+                cv2.polylines(pic, [sample_segs(Q["segs"]).round().astype(np.int32)], Q.get("kind") != "run", (0, 0, 0), 1, cv2.LINE_AA)
                 if "curve" in Q:
                     cv2.polylines(pic, [Q["curve"].round().astype(np.int32)], False, (0, 0, 230), 1, cv2.LINE_AA)
             continue
@@ -896,6 +976,17 @@ def parts_svg(res, r_a, path, layer):
             continue
         body.append('<g id="%s" data-type="%s">' % (name, P["type"]))
         for i, Q in enumerate(P["paths"]):
+            if P["type"] in ("eyes", "ring", "head_eye"):
+                hexc = {"gold": "#d4af37", "ivory": "#f3ead2", "blue": "#1f5fa8", "maroon": "#c2185b", "dark": "#3c2a11"}[Q["colour"]]
+                d = svg_path(Q["segs"], mm)
+                if Q["kind"] == "fill":
+                    body.append('<path id="%s_%d" d="%s" style="fill:%s;stroke:none"/>' % (name, i, d, hexc))
+                elif Q["kind"] == "line":
+                    body.append('<path id="%s_%d" d="%s" style="fill:none;stroke:%s;stroke-width:%.2f"/>' % (name, i, d, hexc, float(Q["w"][0])))
+                else:                                      # a running line: one thread
+                    body.append('<path id="%s_%d" d="%s" data-stitch="running" style="fill:none;stroke:%s;stroke-width:0.4"/>'
+                                % (name, i, d[:-2], hexc))
+                continue
             if P["type"] == "pearls":
                 body.append('<circle id="%s_%d" cx="%.3f" cy="%.3f" r="%.3f" style="fill:#f3ead2;stroke:none"/>'
                             % (name, i, Q["centre"][0] * mm, Q["centre"][1] * mm, Q["d"] / 2))
@@ -946,7 +1037,10 @@ def main(argv=None):
         res = parts_layer(img, a.height, parts, band, outline_centre(r, r["band_all"]), r["W"])
         res["ring"] = r["band_all"]
         chk = parts_checks(res)
+        failed = [k for k, v in chk["parts"].items() if k in context and not part_ok(v)]
         chk["parts"] = {k: v for k, v in chk["parts"].items() if k not in context}   # report this layer only
+        chk["layer_pass"] = all(part_ok(v) for v in chk["parts"].values())
+        chk["earlier_layers_failing"] = failed                                       # approved with known misses
         res["context"] = context
         parts_svg(res, r, a.out + ".svg", Path(a.parts[-1]).stem)
         pic, clean = parts_overlay(img, r, band, res)
@@ -1022,6 +1116,175 @@ def place(cont, c, ang):
     a = np.radians(ang + 90)                                 # back from tip-up to the drop's own angle
     R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
     return cont @ R.T + c
+
+
+
+def ellipse_pts(c, a, b, ang_deg, n=240):
+    """Points on an ellipse: centre c, semi-axes a (along ang) and b."""
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    A = np.radians(ang_deg)
+    u = np.array([np.cos(A), np.sin(A)])
+    v = np.array([-u[1], u[0]])
+    return c + np.outer(a * np.cos(t), u) + np.outer(b * np.sin(t), v)
+
+
+def closed_fit(q, mm):
+    q, _ = resample(np.vstack([q, q[:1]]), 1.0)
+    return fit_path(q, True, find_corners(q, 4, CORNER_DEG), TOL / mm)
+
+
+def disc(r_px):
+    r = max(1, int(round(r_px)))
+    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+
+
+def feather_eyes(net, drawn, spec, mm, W):
+    """Feather eyes: each picture eye is measured (outer ring by an ellipse fit to its undrawn gold, blue centre by its
+    blue disc); one eye is made from the medians (in the eye's own frame) and copied onto every eye, one size per
+    group. Parts: outer ring = gold line W; blue disc (at least BLUE_MIN_MM) with a zari running ring round it (the
+    picture's thin double ring, A-076 fix 4); a blue that would touch the outer ring is moved toward the middle."""
+    gold = cv2.morphologyEx(net["m"]["gold"].astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) > 0
+    resid = gold & ~cv2.dilate(drawn.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+    lasso = np.zeros(gold.shape, np.uint8)
+    cv2.fillPoly(lasso, [np.array(spec["region"], np.int32)], 1)
+    n, lab, st, cen = cv2.connectedComponentsWithStats((net["m"]["blue"] & (lasso > 0)).astype(np.uint8), 8)
+    meas = []
+    for i in range(1, n):
+        if not 4 < st[i, 4] * mm * mm < 20:
+            continue
+        x, y = cen[i]
+        R = int(7 / mm)
+        x0, y0 = int(x) - R, int(y) - R
+        win = np.s_[y0:y0 + 2 * R, x0:x0 + 2 * R]
+        # the eye's inside: its blue disc and the ivory touching it (across the thin inner ring)
+        blue = (lab[win] == i).astype(np.uint8)
+        near = cv2.dilate(blue, disc(1.2 / mm)) > 0
+        k, ilab = cv2.connectedComponents(net["m"]["ivory"][win].astype(np.uint8), connectivity=8)
+        inside = blue > 0
+        for j in set(np.unique(ilab[near])) - {0}:
+            inside |= ilab == j
+        inside = cv2.morphologyEx(inside.astype(np.uint8), cv2.MORPH_CLOSE, disc(0.6 / mm))
+        # outer ring = the undrawn gold hugging the inside, so feather spines meeting the ring are left out
+        ring = resid[win] & (cv2.dilate(inside, disc(1.3 / mm)) > 0)
+        rs = cv2.morphologyEx((ring | (inside > 0)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        cs, _ = cv2.findContours(rs, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        (ex, ey), (w, h), ang = cv2.fitEllipse(max(cs, key=cv2.contourArea))
+        if w > h:                                          # a = the long axis, along `ang`
+            w, h, ang = h, w, ang - 90
+        A = np.radians(ang + 90)
+        u = np.array([np.cos(A), np.sin(A)])
+        c = np.array([ex + x0, ey + y0])
+        off = np.array([x, y]) - c
+        if off @ u < 0:                                    # the long axis points toward the blue, so copies agree
+            ang, u = ang + 180, -u
+        meas.append(dict(c=c, ang=ang + 90, a=h / 2, b=w / 2, bu=off @ u / (h / 2), bv=off @ np.array([-u[1], u[0]]) / (h / 2),
+                         br=np.sqrt(st[i, 4] / np.pi) / (h / 2)))
+    split = spec.get("split_major_mm", 1e9)
+    groups = [[e for e in meas if 2 * e["a"] * mm < split], [e for e in meas if 2 * e["a"] * mm >= split]]
+    out = []
+    for g in groups:
+        if not g:
+            continue
+        a = float(np.median([e["a"] for e in g]))           # one size for the group
+        t = {k: float(np.median([e[k] for e in g])) for k in ("bu", "bv", "br")}
+        t["ratio"] = float(np.median([e["b"] / e["a"] for e in g]))
+        a_group = a
+        for e in g:
+            a = e["a"] if spec.get("scale_each") else a_group   # scale_each: one shape, each eye at its picture size
+            A = np.radians(e["ang"])
+            u = np.array([np.cos(A), np.sin(A)])
+            v = np.array([-u[1], u[0]])
+            b = t["ratio"] * a
+            ring = ellipse_pts(e["c"], a - W / 2 / mm, b - W / 2 / mm, e["ang"])       # outer ring centre line
+            r_blue = max(t["br"] * a, BLUE_MIN_MM / 2 / mm)
+            bc = e["c"] + u * t["bu"] * a + v * t["bv"] * a
+            # the blue may tuck under the outer ring (sewn over it) as long as BLUE_MIN_MM of it stays in view
+            inner = ellipse_pts(e["c"], a - W / mm, b - W / mm, e["ang"], 360)
+            seen = lambda q: r_blue + min(r_blue, np.hypot(*(inner - q).T).min())
+            moved = 0.0
+            while seen(bc) * mm < BLUE_MIN_MM and moved < 1.5 / mm:
+                bc = bc - u * np.sign(t["bu"]) * 1.0
+                moved += 1.0
+            out.append({"eye": e, "size_mm": [round(2 * b * mm, 2), round(2 * a * mm, 2)], "blue_moved_mm": round(moved * mm, 2),
+                        "parts": [("line", closed_fit(ring, mm), "gold"),
+                                  ("fill", circle_segs(bc, r_blue), "blue"),
+                                  ("run", circle_segs(bc, r_blue + 0.25 / mm), "gold")],
+                        "blue_d_mm": round(2 * r_blue * mm, 2), "blue_seen_mm": round(float(seen(bc) * mm), 2),
+                        "dev_mm": round(float(max(abs(a - e["a"]), abs(b - e["b"])) * mm), 2)})
+    return out
+
+
+BLUE_MIN_MM = 2.7                                      # step 1 fix 4
+
+
+def resid_gold(net, drawn):
+    gold = cv2.morphologyEx(net["m"]["gold"].astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) > 0
+    return gold & ~cv2.dilate(drawn.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+
+
+def ring_detail(net, drawn, spec, mm, W):
+    """A closed gold ring round a point (flower centre, paisley eye): the undrawn gold piece that encloses `inside`,
+    its centre line as one closed curve, width W; optionally the dot inside (its colour, at least d_min)."""
+    from skimage.morphology import skeletonize
+    x, y = spec["inside"]
+    n, lab = cv2.connectedComponents(resid_gold(net, drawn).astype(np.uint8), connectivity=8)
+    best = None
+    for i in range(1, n):
+        comp = (lab == i).astype(np.uint8)
+        cs, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        c = max(cs, key=len)
+        if cv2.pointPolygonTest(c, (float(x), float(y)), False) > 0 and (best is None or cv2.contourArea(c) < best[1]):
+            best = (i, cv2.contourArea(c))
+    ring = (lab == best[0]).astype(np.uint8)
+    hole = np.zeros((ring.shape[0] + 2, ring.shape[1] + 2), np.uint8)   # the inside: flood from the point
+    inside = (1 - ring).copy()
+    cv2.floodFill(inside, hole, (int(x), int(y)), 2)
+    hole = inside == 2
+    cs, _ = cv2.findContours(ring | hole.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    filled = np.zeros_like(ring)
+    cv2.drawContours(filled, cs, -1, 1, -1)
+    # centre line: halfway between the ring's inside edge and its outside edge
+    f = cv2.distanceTransform((~hole).astype(np.uint8), cv2.DIST_L2, 5) - cv2.distanceTransform(filled, cv2.DIST_L2, 5)
+    q = max(find_contours(gaussian_filter(f, 1.0), 0.0), key=len)[:, ::-1]
+    q, _ = resample(q, 1.0)
+    q = np.c_[gaussian_filter1d(q[:, 0], 2, mode="wrap"), gaussian_filter1d(q[:, 1], 2, mode="wrap")]
+    parts = [("line", closed_fit(q, mm), "gold", q)]
+    if "dot" in spec:
+        m = net["m"][spec["dot"]["colour"]].astype(np.uint8)
+        n2, lab2, st, cen = cv2.connectedComponentsWithStats(m, 8)
+        j = lab2[y, x]
+        d = max(2 * np.sqrt(st[j, 4] / np.pi) * mm, spec["dot"]["d_min"])
+        parts.append(("fill", circle_segs(cen[j], d / 2 / mm), spec["dot"]["colour"], None))
+    return parts
+
+
+def head_eye(net, spec, mm):
+    """The head eye simplified (A-076 fix 6): the eye shape = the filled outline of the picture's eye; the iris a true
+    circle at least iris_min_mm; the lid = the eye's upper edge as one running line; highlight and liner left out."""
+    dk = net["m"]["dark"]
+    ys, xs = np.nonzero(dk)
+    k = int(np.argmin(np.hypot(xs - spec["outline_at"][0], ys - spec["outline_at"][1])))   # nearest dark pixel
+    x, y = xs[k], ys[k]
+    n, lab = cv2.connectedComponents(dk.astype(np.uint8), connectivity=8)
+    comp = (lab == lab[y, x]).astype(np.uint8)
+    cs, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    filled = np.zeros_like(comp)
+    cv2.drawContours(filled, cs, -1, 1, -1)
+    c = max(find_contours(gaussian_filter(filled.astype(np.float32), 1.0), 0.5), key=len)[:, ::-1]
+    q, _ = resample(c, 1.0)
+    q = np.c_[gaussian_filter1d(q[:, 0], 1.5, mode="wrap"), gaussian_filter1d(q[:, 1], 1.5, mode="wrap")]
+    corners = find_corners(q, 4, CORNER_DEG)
+    eye = fit_path(q, True, corners, TOL / mm)
+    left, right = int(np.argmin(q[:, 0])), int(np.argmax(q[:, 0]))
+    a, b = sorted((left, right))
+    arcs = [q[a:b + 1], np.vstack([q[b:], q[:a + 1]])]
+    lid = min(arcs, key=lambda t: t[:, 1].mean())                  # the upper edge, corner to corner
+    ix, iy = spec["iris_at"]
+    n2, lab2, st, cen = cv2.connectedComponentsWithStats(net["m"]["maroon"].astype(np.uint8), 8)
+    j = lab2[iy, ix]
+    d = max(2 * np.sqrt(st[j, 4] / np.pi) * mm, spec["iris_min_mm"])
+    return [("fill", eye, "ivory", q), ("fill", circle_segs(cen[j], d / 2 / mm), "maroon", None),
+            ("run", fit_path(lid, False, [], TOL / mm), "dark", lid)], d
 
 
 if __name__ == "__main__":

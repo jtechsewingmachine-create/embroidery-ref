@@ -80,8 +80,18 @@ Owner: "yes continue". Step 2(d1) chest pearls and drops sent 13 Dec (A-081): `p
 ends kept, even spacing, gap >= 1.03 mm, sizes 2.5/2.8/3.0; single rows centred between lines, the lower double row
 staggered (bricks) on its own curves; drops = one gold teardrop template per set (band 6, lower 3) copied and turned,
 shape within 0.13 mm of each picture drop. Open: 4 pearls run 0.31-0.37 mm under a band line (limit 0.3; neck row has
-1.73 mm of room). Next: (d2) feather eyes (15), head eye, flower centres, paisley ring, wing-top outline at 2.4 mm.
-Waiting for the owner's OK.
+1.73 mm of room). Owner: "yes continue" (the 4 pearls accepted as they are).
+Step 2(d2) details sent 13 Dec (A-082): `p07_parts_d2.json` (types "eyes", "head_eye", "ring"), `samples/redraw/p07_layer_d2_details*`:
+12 feather eyes (not 15): one eye shape (median ring ratio, blue place and size) copied onto each eye and scaled to that
+eye's picture size (8.75 to 11.52 mm long; the picture grows them toward the tail tip; one fixed size missed by 0.6 mm),
+size within 0.06 mm, axis turned toward the blue so all copies agree; outer ring gold line 1.6, blue disc >= 2.7 seen
+(min 2.91), zari running ring 0.25 mm round the blue. Head eye: almond = filled outline (within 0.06 mm), iris 3.0 mm,
+lid one running line. Flower centres: gold ring + ivory dot 2.82 / maroon dot 2.5 (was 2.36). Paisley cream ring.
+Wing top at 2.4 mm like the wing outline (new `"width"` on a line part). Gold still undrawn after (c) found by a
+leftover check and drawn: 6 short wing-scale arcs (clicked), cheek and thigh crescents (shapes). Left undrawn on purpose:
+pieces under 1 mm² (petal-joint wedges round the left flower, two branch junction specks). Layer checks pass; earlier
+layers keep their known misses (4 pearls, one tail point 0.308 mm). Next: step 3, a clean colour picture of the whole
+redraw for the owner's approval. Waiting for the owner's OK.
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many

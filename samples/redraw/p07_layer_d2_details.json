@@ -1,0 +1,284 @@
+{
+ "parts": {
+  "wing_top": {
+   "type": "line",
+   "paths": [
+    {
+     "closed": false,
+     "length_mm": 55.8,
+     "segments": 13,
+     "corners": 4,
+     "dev_max_mm": 0.101,
+     "dev_p95_mm": 0.067,
+     "kinks": 0,
+     "ends": [
+      "joined",
+      "joined"
+     ],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      2.4,
+      2.4,
+      2.4
+     ]
+    }
+   ]
+  },
+  "feather_eyes": {
+   "type": "eyes",
+   "count": 12,
+   "sizes_mm": [
+    [
+     6.51,
+     8.75
+    ],
+    [
+     6.62,
+     8.89
+    ],
+    [
+     6.64,
+     8.92
+    ],
+    [
+     6.77,
+     9.09
+    ],
+    [
+     7.26,
+     9.75
+    ],
+    [
+     7.71,
+     10.35
+    ],
+    [
+     7.96,
+     10.69
+    ],
+    [
+     8.1,
+     10.88
+    ],
+    [
+     8.11,
+     10.9
+    ],
+    [
+     8.25,
+     11.08
+    ],
+    [
+     8.51,
+     11.44
+    ],
+    [
+     8.58,
+     11.52
+    ]
+   ],
+   "size_dev_max_mm": 0.06,
+   "blue_seen_min_mm": 2.91,
+   "blue_moved_max_mm": 0.0,
+   "pass": true
+  },
+  "head_eye": {
+   "type": "head_eye",
+   "dev_max_mm": 0.06,
+   "dots_mm": [
+    3.0
+   ],
+   "iris_mm": 3.0,
+   "pass": true
+  },
+  "flower_left": {
+   "type": "ring",
+   "dev_max_mm": 0.098,
+   "dots_mm": [
+    2.82
+   ],
+   "pass": true
+  },
+  "flower_lower": {
+   "type": "ring",
+   "dev_max_mm": 0.093,
+   "dots_mm": [
+    2.5
+   ],
+   "pass": true
+  },
+  "paisley_ring": {
+   "type": "ring",
+   "dev_max_mm": 0.088,
+   "dots_mm": [],
+   "pass": true
+  },
+  "wing_scale_joins": {
+   "type": "line",
+   "paths": [
+    {
+     "closed": false,
+     "length_mm": 5.4,
+     "segments": 3,
+     "corners": 4,
+     "dev_max_mm": 0.095,
+     "dev_p95_mm": 0.07,
+     "kinks": 0,
+     "ends": [
+      "joined",
+      "joined"
+     ],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    },
+    {
+     "closed": false,
+     "length_mm": 5.4,
+     "segments": 3,
+     "corners": 4,
+     "dev_max_mm": 0.074,
+     "dev_p95_mm": 0.069,
+     "kinks": 0,
+     "ends": [
+      "joined",
+      "joined"
+     ],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    },
+    {
+     "closed": false,
+     "length_mm": 4.9,
+     "segments": 3,
+     "corners": 4,
+     "dev_max_mm": 0.088,
+     "dev_p95_mm": 0.075,
+     "kinks": 0,
+     "ends": [
+      "joined",
+      "joined"
+     ],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    },
+    {
+     "closed": false,
+     "length_mm": 4.3,
+     "segments": 3,
+     "corners": 4,
+     "dev_max_mm": 0.062,
+     "dev_p95_mm": 0.056,
+     "kinks": 0,
+     "ends": [
+      "joined",
+      "joined"
+     ],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    },
+    {
+     "closed": false,
+     "length_mm": 4.6,
+     "segments": 3,
+     "corners": 4,
+     "dev_max_mm": 0.068,
+     "dev_p95_mm": 0.059,
+     "kinks": 0,
+     "ends": [
+      "joined",
+      "joined"
+     ],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    },
+    {
+     "closed": false,
+     "length_mm": 5.6,
+     "segments": 3,
+     "corners": 4,
+     "dev_max_mm": 0.074,
+     "dev_p95_mm": 0.06,
+     "kinks": 0,
+     "ends": [
+      "joined",
+      "joined"
+     ],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    }
+   ]
+  },
+  "cheek_crescent": {
+   "type": "shape",
+   "paths": [
+    {
+     "closed": true,
+     "length_mm": 19.9,
+     "segments": 13,
+     "corners": 5,
+     "dev_max_mm": 0.063,
+     "dev_p95_mm": 0.046,
+     "kinks": 0,
+     "ends": [],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "thigh_crescent": {
+   "type": "shape",
+   "paths": [
+    {
+     "closed": true,
+     "length_mm": 12.7,
+     "segments": 9,
+     "corners": 3,
+     "dev_max_mm": 0.063,
+     "dev_p95_mm": 0.043,
+     "kinks": 0,
+     "ends": [],
+     "tapered_mm": 0.0,
+     "width_mm": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ },
+ "pass": false,
+ "layer_pass": true,
+ "earlier_layers_failing": [
+  "tail_feathers",
+  "pearls"
+ ]
+}
