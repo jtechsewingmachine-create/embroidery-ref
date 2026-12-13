@@ -3,7 +3,7 @@ Design Details
 
 Title: embroidery
 Size (mm): 122.71 x 150.15
-Stitches: 53126
+Stitches: 53585
 Colors: 7
 
 Thread Order
@@ -23,10 +23,10 @@ Thread Order
 Thread Used
 ===========================
 
+None #None - None (#b8860b)
+None #None - None (#3c2a11)
+None #None - None (#d4af37)
 None #None - None (#1f5fa8)
+None #None - None (#f3ead2)
 None #None - None (#2e8b3a)
 None #None - None (#c2185b)
-None #None - None (#d4af37)
-None #None - None (#3c2a11)
-None #None - None (#f3ead2)
-None #None - None (#b8860b)

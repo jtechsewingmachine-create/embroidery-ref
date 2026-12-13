@@ -131,8 +131,13 @@ shorter than their width dropped (a 0.7 mm one broke Ink/Stitch); rungs cross th
 -> `samples/output/P07FULL.dst`: 122.8 x 150.2 mm, 51,645 stitches (zari 25,9xx), 10 colour blocks (7 threads), 501 trims,
 2 satin stitches 7.38 mm (split 7). P07HEAD rebuilt the same way (5,317 stitches, 49 trims). Weak point: the whole design
 reads heavier in gold than the picture (every line 1.6 mm zari + dark edge vs the picture's ~1.0 mm gold + 0.37 dark);
-options for the owner: 165 mm tall (field is 170), or thinner gold for inner details. Next: owner sews P07HEAD (the
-head gate of step 4) and decides on the gold weight before P07FULL is sewn.
+options for the owner: 165 mm tall (field is 170), or thinner gold for inner details.
+Owner (13 Dec night): "much better"; wants the drops ivory inside (as the picture) and the moon under the belly pearl.
+A-087: drops = ivory satin, then a gold blend bean ring 0.3 mm inside the edge (sewn over it), dark edge outside;
+picture gold pieces too thin for satin that no part draws (0.8-4 mm2, under 1 mm wide: the moon) = gold blend bean
+along the centre line + a dark single-run edge; the moon was a 1.6 mm bar from (c), now left out there (`drop` in
+p07_parts_c.json chest_bands). P07FULL 52,074 stitches, 511 trims; P07HEAD unchanged (5,317). Next: owner sews P07HEAD,
+decides the gold weight (165 mm or thinner inner lines) before P07FULL is sewn.
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many

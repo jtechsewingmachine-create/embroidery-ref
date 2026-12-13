@@ -31,7 +31,8 @@ COLOUR = {**THREAD, "magenta": THREAD["maroon"], "shine": THREAD["ivory"], "gold
 # overlapped it and shrank the tail's blue eye centres), then gold, then the dark lines
 ORDER = ("blue", "green", "maroon", "ivory", "ivory_d", "blue_d", "magenta", "shine", "goldfill", "gold", "dark")
 COLOUR.update({k + "_d": COLOUR[k] for k in ("ivory", "blue")})
-DARK_RUN = {"running_stitch_length_mm": 1.0, "bean_stitch_repeats": 1}   # 0.4 mm picture lines: a short bean stitch
+DARK_RUN = {"running_stitch_length_mm": 1.0, "bean_stitch_repeats": 1}
+GOLD_RUN = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 1}   # thin gold (drop rings, moon): gold blend bean   # 0.4 mm picture lines: a short bean stitch
 RUNG_MM = 2.5                                            # rung spacing on two-rail satins
 
 
@@ -208,14 +209,14 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
     clip_mask = clip_mask > 0
     fills, ring, rep, small = rd.fill_regions(img, r, res)
     items = {k: [] for k in ORDER}                       # colour -> [(element attrs, kind note)]
-    report = {"fills": 0, "satin_lines": 0, "satin_columns": 0, "running": 0, "details": 0, "dark_lines": 0}
+    report = {"fills": 0, "satin_lines": 0, "satin_columns": 0, "running": 0, "details": 0, "dark_lines": 0, "gold_bean": 0}
     dark = part.get("dark_lines", False)                 # the picture's thin dark lines, sewn as bean stitch (A-085)
 
     def add(colour, d, style, params=None, note="", pts=None):
         items[colour].append(({"d": d, "style": style, **{"{%s}%s" % (dg.NS["inkstitch"], k): str(v)
                                                          for k, v in (params or {}).items()}}, note, pts))
 
-    def dark_lines(chains, note, colour="dark", min_mm=1.0, bean=True):
+    def dark_lines(chains, note, colour="dark", min_mm=1.0, bean=True, gold=False):
         for c_ in chains:
             closed_small = np.hypot(*(c_[0] - c_[-1])) < 2 and np.linalg.norm(np.diff(c_, axis=0), axis=1).sum() * mm < 12
             for piece in [c_] if closed_small else split_sharp(c_, mm):
@@ -224,6 +225,9 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
                 run = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 0} if closed_small else DARK_RUN
                 if not bean:
                     run = {**run, "bean_stitch_repeats": 0}
+                if gold:
+                    run = GOLD_RUN
+                    report["gold_bean"] += 1
                 if note == "eye shine":
                     run = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 2}
                 q_ = rd.resample(piece, 2.0)[0]
@@ -354,11 +358,14 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
         if t in ("pearls", "drops"):
             for Q in P["paths"]:
                 if inside_share(rd.sample_segs(Q["segs"]), clip) > 0.5:
-                    c = "ivory" if t == "pearls" else "gold"
-                    if c == "gold":                      # a zari fill is not allowed (A-051): drops are gold blend
-                        c = "goldfill"
-                    solid(c + "_d" if c == "ivory" else c, seg_mask([Q["segs"]]), t)
+                    solid("ivory_d", seg_mask([Q["segs"]]), t)
                     report["details"] += 1
+                    if t == "drops" and dark:               # owner (A-087): a drop is ivory inside a thin gold ring,
+                        from shapely.geometry import Polygon as SPoly   # as in the picture: ivory satin, then the
+                        q_ = np.array(SPoly(rd.sample_segs(Q["segs"])).buffer(-0.3 / mm).exterior.coords)  # ring on top
+                        add("goldfill", poly_d(q_, False), "fill:none;stroke:%s;stroke-width:%.3f" % (COLOUR["goldfill"], 0.3 / mm),
+                            {**GOLD_RUN, **dg.lock_params(), "trim_after": "True"}, "drop ring", q_)
+                        report["gold_bean"] += 1
         elif t in ("eyes", "ring", "head_eye"):
             for Q in P["paths"]:
                 pts = rd.sample_segs(Q["segs"])
@@ -556,6 +563,27 @@ def add_dark_lines(img, res, r, ring_sewn, line_masks, clip_mask, on_top, mm, da
             chains.append(np.array(run))
     # single running: the picture's edge is 0.37 mm; bean (3 threads) made every gold line read 1.4 mm wider
     dark_lines([c_ for c_ in chains if len(c_) > 3], "gold edge", bean=False)
+    # the picture's thin gold pieces that no part draws (the moon under the belly pearl, A-087): too thin for satin
+    # (0.5 mm), so a gold blend bean line along their centre line
+    m0 = classify(img)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((m0["gold"] & clip_mask).astype(np.uint8), connectivity=8)
+    drawn = cv2.dilate(grown, rd.disc(0.3 / mm)) > 0
+    for i in range(1, n):
+        if not 0.8 <= st[i, 4] * mm * mm <= 4.0:
+            continue
+        piece = lab == i
+        if (piece & drawn).sum() > 0.2 * st[i, 4]:
+            continue                                     # part of something already drawn (a drop ring, a line)
+        if 2 * cv2.distanceTransform(piece.astype(np.uint8), cv2.DIST_L2, 5).max() * mm > 1.0:
+            continue
+        lines_ = [smooth(np.array(c_, float)[:, ::-1], 2.0) for c_ in skeleton_lines(piece) if len(c_) * mm >= 1.5]
+        dark_lines(lines_, "thin gold", "goldfill", min_mm=1.5, gold=True)
+        edge_ = np.zeros(shape, np.uint8)                 # and its dark edge, like every gold part
+        for c_ in lines_:
+            cv2.polylines(edge_, [c_.round().astype(np.int32)], False, 1, max(1, round(1.0 / mm)))
+        for c_ in cv2.findContours(edge_, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
+            q = smooth(c_[:, 0].astype(float), 1.5)
+            dark_lines([np.vstack([q, q[:1]])], "thin gold edge", bean=False)
     m = classify(img)
     # real gold only: antialias pixels between ivory and dark also read as gold and hid the eye's outline
     g_ = cv2.morphologyEx(m["gold"].astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
