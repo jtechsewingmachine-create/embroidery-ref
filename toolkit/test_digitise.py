@@ -267,3 +267,22 @@ def test_redraw_ellipse_ring_fits_within_tolerance():
     q = rd.ellipse_pts(c, 50, 38, 30, 5000)                           # the true ellipse, finely
     from scipy.spatial import cKDTree
     assert cKDTree(q).query(dense)[0].max() * mm < 0.05 and cKDTree(dense).query(q)[0].max() * mm < 0.05
+
+
+def test_colour_picture_splits_two_colours_at_a_dark_line():
+    import cv2
+    import numpy as np
+    import redraw as rd
+    img = np.full((600, 600, 3), 255, np.uint8)
+    cv2.rectangle(img, (100, 100), (500, 500), (60, 42, 17), -1)          # dark edge, gold band, dark edge
+    cv2.rectangle(img, (103, 103), (497, 497), (213, 175, 65), -1)
+    cv2.rectangle(img, (116, 116), (484, 484), (60, 42, 17), -1)
+    cv2.rectangle(img, (119, 119), (298, 481), (120, 19, 38), -1)         # maroon | dark line | blue
+    cv2.rectangle(img, (304, 119), (481, 481), (34, 94, 163), -1)
+    r = rd.outline_layer(img, 60.0)
+    band, _ = rd.rails(r)
+    res = rd.parts_layer(img, 60.0, {}, band, rd.outline_centre(r, r["band_all"]), r["W"])
+    pic, rep, small = rd.colour_picture(img, r, res)
+    assert rep["fills"]["maroon"] == 1 and rep["fills"]["blue"] == 1 and rep["too_small"] == 0
+    left, right = pic[600, 400], pic[600, 800]                             # S = 2
+    assert left[2] > left[0] and right[0] > right[2]                       # magenta-ish left, blue right (BGR)

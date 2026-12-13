@@ -522,9 +522,17 @@ def width_profile(path, net, edge_mm):
     return np.minimum(net["seen_w"][xy[:, 1], xy[:, 0]], gw + 2 * edge_mm)
 
 
-def shape_region(net, exclude, seed, clip=None):
+def shape_region(net, exclude, seed, clip=None, pieces=False):
     """A solid gold part (beak): the gold + dark region containing seed, minus pixels already drawn, inside the
-    clip polygon (a rough loop drawn round the part, so it cannot run into the lines it touches)."""
+    clip polygon (a rough loop drawn round the part, so it cannot run into the lines it touches).
+    pieces=True (feet): the picture's gold inside the clip as the dark lines cut it, smoothed, nothing taken out:
+    every toe, claw and branch piece is its own shape and the dark lines between them stay open."""
+    if pieces:
+        lasso = np.zeros_like(net["band"])
+        cv2.fillPoly(lasso, [np.array(clip, np.int32)], 1)
+        reg = (gaussian_filter((net["m"]["gold"] & (lasso > 0)).astype(np.float32), 1.2) > 0.5)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(reg.astype(np.uint8), connectivity=4)
+        return np.isin(lab, [i for i in range(1, n) if st[i, 4] * net["mm"] ** 2 > 0.5])
     inner_dark = net["m"]["dark"] & (cv2.distanceTransform(net["band"], cv2.DIST_L2, 5) * net["mm"] > 0.45)
     reg = (net["band"] > 0) & ~exclude & ~inner_dark      # dark lines inside the part (toes, mouth) stay as gaps
     if clip is not None:
@@ -608,11 +616,12 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
     raw = {n: [trace(net["sk_full"], s, mm) for s in P.get("lines", [])] for n, P in parts.items()}   # clicks say which line
     lines_px = max(3, round(W / mm))
     drawn = exclude | (cv2.dilate(centres_of(raw, None, exclude.shape), np.ones((lines_px, lines_px), np.uint8)) > 0)
-    regions = {n: shape_region(net, drawn, P["seed"], P.get("clip")) for n, P in parts.items() if P["type"] == "shape"}
+    regions = {n: shape_region(net, drawn, P["seed"], P.get("clip"), P.get("pieces", False))
+               for n, P in parts.items() if P["type"] == "shape"}
     for r_ in regions.values():
         drawn |= cv2.dilate(r_.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     for n, P in parts.items():
-        if P["type"] in ("strokes", "inner"):              # inner: found the same way, one width for the part
+        if P["type"] in ("strokes", "inner") and "region" in P:   # inner: found the same way, one width for the part
             skip = drawn
             if "skip_around" in P:                         # areas left for a later layer (feather eyes and their rings)
                 zone = np.zeros(drawn.shape, np.uint8)
@@ -637,7 +646,10 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
         if P["type"] == "eyes":
             details[n] = feather_eyes(net, drawn, P, mm, W)
         elif P["type"] == "ring":
-            details[n] = [{"parts": ring_detail(net, drawn, P, mm, W)}]
+            # rings: lines are taken out by their centre lines only, so a line that starts at a ring's edge
+            # (a petal wedge) does not cut the ring
+            thin = exclude | (cv2.dilate(centres_of(raw, None, exclude.shape), np.ones((3, 3), np.uint8)) > 0)
+            details[n] = [{"parts": ring_detail(net, thin, P, mm, W)}]
         elif P["type"] == "head_eye":
             got, d = head_eye(net, P, mm)
             details[n] = [{"parts": got, "iris_mm": round(d, 2)}]
@@ -707,6 +719,10 @@ def parts_layer(img, height_mm, parts, exclude, outline_centre, W):
             continue
         if spec["type"] == "shape":
             reg = regions[name]
+            if spec.get("pieces"):
+                P["own_edge"] = np.zeros(reg.shape, np.uint8)
+                cv2.fillPoly(P["own_edge"], [np.array(spec["clip"], np.int32)], 1)
+                P["own_edge"] = P["own_edge"] > 0
             soft = gaussian_filter(reg.astype(np.float32), 1.0)
             for c in find_contours(soft, 0.5):
                 if np.linalg.norm(np.diff(c, axis=0), axis=1).sum() * mm < 1.0:
@@ -1018,6 +1034,8 @@ def main(argv=None):
     ap.add_argument("--parts", action="append", default=[],
                     help="parts JSON (layer parts); repeat it: earlier files are approved layers, drawn as context")
     ap.add_argument("--zoom", action="append", default=[], metavar="NAME:X0,Y0,X1,Y1", help="pixel box to enlarge 3x")
+    ap.add_argument("--colour", action="store_true", help="step 3: also write the clean colour picture of all parts")
+    ap.add_argument("--edge", action="append", default=[], metavar="PART", help="colour picture: give this part a dark edge")
     a = ap.parse_args(argv)
     img = cv2.cvtColor(cv2.imread(a.image), cv2.COLOR_BGR2RGB)
     r = outline_layer(img, a.height)
@@ -1044,6 +1062,16 @@ def main(argv=None):
         res["context"] = context
         parts_svg(res, r, a.out + ".svg", Path(a.parts[-1]).stem)
         pic, clean = parts_overlay(img, r, band, res)
+        if a.colour:
+            col, rep, small = colour_picture(img, r, res, edged=set(a.edge))
+            cv2.imwrite(a.out + "_colour.png", col)
+            half = cv2.resize(col, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_AREA)
+            cv2.imwrite(a.out + "_compare.jpg", np.hstack([cv2.cvtColor(img, cv2.COLOR_RGB2BGR),
+                        np.full((img.shape[0], 8, 3), 255, np.uint8), half]), [cv2.IMWRITE_JPEG_QUALITY, 92])
+            flag = cv2.addWeighted(half, 0.45, np.full_like(half, 255), 0.55, 0)
+            flag[small] = (0, 0, 255)
+            cv2.imwrite(a.out + "_small_fills.png", flag)
+            chk["colour"] = rep
     cv2.imwrite(a.out + "_overlay.png", np.hstack([pic, np.full((pic.shape[0], 8, 3), 255, np.uint8), clean]))
     for z in a.zoom:
         name, box = z.split(":")
@@ -1055,6 +1083,190 @@ def main(argv=None):
     Path(a.out + ".json").write_text(json.dumps(chk, indent=1))
     print(json.dumps({k: v for k, v in chk.items()}, indent=1))
 
+
+
+# ---------- step 3: the clean colour picture of the whole redraw ----------
+
+FILL_MIN_MM2, FILL_MIN_W_MM = 2.5, 1.0      # a fill smaller or narrower than this cannot be sewn as a fill (trace_art MIN_AREA)
+
+
+def colour_picture(img, r, res, S=2, edged=()):
+    """Every redrawn part in its thread colour, drawn as vectors (cairo, antialiased) at S x the picture's pixels:
+    fills between the lines (colour = the picture's main colour there), the outline ring and lines in zari, solid
+    parts in gold blend, then the details on top. Parts named in `edged` get a dark edge (0.35 mm each side, one
+    line after another), so touching gold strokes (toes) stay apart as in the picture.
+    -> (BGR image, report, BGR map of the fills that are too small)."""
+    import cairocffi as cairo
+    from trace_art import classify, THREAD, ZARI
+    mm, shape = res["mm"], r["ink"].shape
+    hexrgb = lambda h: tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    col = {k: hexrgb(v) for k, v in THREAD.items()}
+    col.update(gold=hexrgb(ZARI), dark=hexrgb("#3c2a11"))
+    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, shape[1] * S, shape[0] * S)
+    cr = cairo.Context(surf)
+    cr.set_source_rgb(1, 1, 1)
+    cr.paint()
+    cr.scale(S, S)
+
+    def bez(segs):
+        cr.move_to(*segs[0][0])
+        for c in segs:
+            cr.curve_to(*c[1], *c[2], *c[3])
+
+    def mask_fill(m, rgb):                       # a raster region as smooth contours (holes kept open)
+        cs, hier = cv2.findContours(m.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+        cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+        for c in cs:
+            q = c[:, 0].astype(float)
+            if len(q) > 8:
+                q = np.c_[gaussian_filter1d(q[:, 0], 1.0, mode="wrap"), gaussian_filter1d(q[:, 1], 1.0, mode="wrap")]
+            cr.move_to(*q[0])
+            for x, y in q[1:]:
+                cr.line_to(x, y)
+            cr.close_path()
+        cr.set_source_rgb(*rgb)
+        cr.fill()
+
+    def line(Q, rgb):                           # a line at its width; tapers as discs along the curve
+        w = np.asarray(Q["w"], float)
+        cr.set_source_rgb(*rgb)
+        if np.ptp(w) < 0.01:
+            bez(Q["segs"])
+            cr.set_line_width(float(w[0]) / mm)
+            cr.set_line_cap(cairo.LINE_CAP_ROUND)
+            cr.set_line_join(cairo.LINE_JOIN_ROUND)
+            cr.stroke()
+            return
+        dense = sample_segs(Q["segs"], 0.5)
+        s_d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(dense, axis=0), axis=1))]
+        s_p = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q["pts"], axis=0), axis=1))]
+        wd = np.interp(s_d / s_d[-1] * s_p[-1], s_p, w)
+        cr.set_fill_rule(cairo.FILL_RULE_WINDING)
+        for (x, y), wi in zip(dense, wd):
+            cr.new_sub_path()
+            cr.arc(x, y, wi / 2 / mm, 0, 2 * np.pi)
+        cr.fill()
+
+    # 1. fills: the areas the lines enclose, each in the picture's main colour there
+    ring = r["band_all"].copy()
+    for P in res["parts"].values():                # a shape cut into pieces (feet) is its own edge
+        if P["type"] == "shape" and P.get("own_edge") is not None:
+            ring &= ~P["own_edge"]
+    barrier, on_top = ring.copy(), np.zeros(shape, bool)
+    for P in res["parts"].values():
+        if P["type"] == "shape" and P.get("own_edge") is not None:   # the gaps between its pieces belong to it
+            g = cv2.morphologyEx(part_masks(P, shape, mm)[0].astype(np.uint8), cv2.MORPH_CLOSE, disc(0.6 / mm))
+            barrier |= g > 0
+        for k, m in enumerate(part_masks(P, shape, mm)):
+            if P["type"] in ("line", "strokes", "inner", "shape") or \
+                    (P["type"] in ("eyes", "ring", "head_eye") and P["paths"][k]["kind"] == "line"):
+                barrier |= m                     # eye and flower rings close their insides too
+            elif P["type"] in ("pearls", "drops") or P["paths"][k]["kind"] == "fill":
+                on_top |= m
+    m = classify(img)
+    kinds = ("ivory", "maroon", "blue", "green", "white", "dark")
+    pearls = np.zeros(shape, bool)
+    for P in res["parts"].values():
+        if P["type"] == "pearls":
+            pearls |= part_masks(P, shape, mm)[0]
+    n, lab, st, _ = cv2.connectedComponentsWithStats((~barrier).astype(np.uint8), connectivity=4)
+    # a fill's colour is the picture's colour round the details, not the details' own: leave out what the details
+    # cover, and in a band that holds pearls its ivory (the picture's 47 pearls are more than the 33 drawn)
+    skip = cv2.dilate(on_top.astype(np.uint8), disc(0.5 / mm)) > 0
+    skip |= m["ivory"] & np.isin(lab, np.unique(lab[pearls]))
+    pick = np.full(shape, -1, np.int8)
+    for j, k in enumerate(kinds):
+        pick[m[k] & ~skip] = j
+    report, small = {k: 0 for k in kinds[:4]}, np.zeros(shape, bool)
+    for i in range(1, n):
+        x, y, w, h, a = st[i]
+        if x == 0 or y == 0 or x + w == shape[1] or y + h == shape[0] or a * mm * mm < 0.3:
+            continue                             # the background round the design, or an antialias speck
+        reg = lab[y:y + h, x:x + w] == i
+        pk = pick[y:y + h, x:x + w]
+        cnt = np.bincount(pk[reg & (pk >= 0)], minlength=len(kinds))
+        if cnt.sum() == 0:
+            continue
+        keep = [j for j in range(4) if cnt[j] >= 0.12 * cnt[:4].sum()] if cnt[:4].sum() > cnt[4:].sum() else []
+        if not keep:
+            continue                             # fabric shows: a hole in the design, or a dark gap (toes)
+        if len(keep) == 1:
+            parts_ = [(keep[0], reg)]
+        else:                                    # two colours meet here at a dark line only: split at its middle
+            seeds = np.where(np.isin(pk, keep) & reg, pk, -1)
+            _, near = cv2.distanceTransformWithLabels((seeds < 0).astype(np.uint8), cv2.DIST_L2, 5,
+                                                      labelType=cv2.DIST_LABEL_PIXEL)
+            val = np.zeros(near.max() + 1, np.int8)
+            val[near[seeds >= 0]] = seeds[seeds >= 0]
+            near = cv2.medianBlur(val[near].astype(np.uint8), 5)
+            parts_ = [(j, reg & (near == j)) for j in keep]
+        for j, sub in parts_:
+            k = kinds[j]
+            sa = sub.sum()
+            if sa * mm * mm < 0.3:
+                continue
+            wide = 2 * cv2.distanceTransform(np.pad(sub, 1).astype(np.uint8), cv2.DIST_L2, 5).max() * mm
+            if sa * mm * mm < FILL_MIN_MM2 or wide < FILL_MIN_W_MM:
+                small[y:y + h, x:x + w] |= sub
+            report[k] += 1
+            grown = np.zeros(shape, bool)
+            grown[y:y + h, x:x + w] = sub
+            if len(parts_) > 1:                  # grow only under the lines, not over the other colour
+                grown = (cv2.dilate(grown.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & (grown | barrier)
+            else:
+                grown = cv2.dilate(grown.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+            mask_fill(grown, col[k])
+    # 2. the outline ring, solid parts and lines
+    mask_fill(ring, col["gold"])
+    for P in res["parts"].values():
+        if P["type"] == "shape":
+            if any(P_ is P and n_ in edged for n_, P_ in res["parts"].items()):   # gaps between pieces sewn dark
+                reg = np.zeros(shape, np.uint8)
+                cv2.fillPoly(reg, [sample_segs(Q["segs"]).round().astype(np.int32) for Q in P["paths"]], 1)
+                g = cv2.morphologyEx(reg, cv2.MORPH_CLOSE, disc(0.6 / mm))
+                mask_fill(cv2.dilate(g, disc(0.3 / mm)) > 0, col["dark"])
+            cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+            for Q in P["paths"]:
+                bez(Q["segs"])
+                cr.close_path()
+            cr.set_source_rgb(*col["goldfill"])
+            cr.fill()
+        elif P["type"] in ("line", "strokes", "inner"):
+            for name_ in [n_ for n_, P_ in res["parts"].items() if P_ is P]:
+                for Q in P["paths"]:
+                    if name_ in edged:
+                        line(dict(Q, w=np.asarray(Q["w"], float) + 0.7), col["dark"])
+                    line(Q, col["gold"])
+    # 3. details on top
+    for P in res["parts"].values():
+        if P["type"] in ("pearls", "drops"):
+            for Q in P["paths"]:
+                bez(Q["segs"])
+                cr.close_path()
+                cr.set_source_rgb(*col["ivory" if P["type"] == "pearls" else "gold"])
+                cr.fill_preserve()
+                cr.set_source_rgb(*col["dark"])
+                cr.set_line_width(0.08 / mm)     # a hairline so a pearl reads on ivory; not sewn
+                cr.stroke()
+        elif P["type"] in ("eyes", "ring", "head_eye"):
+            for Q in P["paths"]:
+                c = col["maroon" if Q["colour"] == "maroon" else Q["colour"]]
+                if Q["kind"] == "line":
+                    line(Q, c)
+                    continue
+                bez(Q["segs"])
+                if Q["kind"] == "fill":
+                    cr.close_path()
+                    cr.set_source_rgb(*c)
+                    cr.fill()
+                else:
+                    cr.set_source_rgb(*c)
+                    cr.set_line_width(0.4 / mm)
+                    cr.stroke()
+    surf.flush()
+    out = np.ndarray((shape[0] * S, shape[1] * S, 4), np.uint8, surf.get_data())[:, :, :3].copy()
+    report = {"fills": report, "too_small": int(cv2.connectedComponents(small.astype(np.uint8), connectivity=4)[0] - 1)}
+    return out, report, small
 
 
 # ---------- layer (d): repeated details, drawn once and copied ----------

@@ -1,7 +1,8 @@
 {
- "_about": "Layer (b2) of the ChatGPT peacock: the branch (stems, feet, scroll curls). The feet and the branch piece under them are one solid shape inside a clip loop (dark lines between the toes kept as gaps). Other strokes are found automatically inside the region (picture pixels) by good continuation at junctions; clicked lines override where needed. 13 Dec 2026 (A-079). Two stems are clicked by hand (left flower stem; the big S scroll from the junction round to its curl; the lower flower's stem to the bottom leaves, kept when strokes moved to the uncut skeleton, A-080): automatic grouping doubled back at a junction blob there.",
+ "_about": "Layer (b2) of the ChatGPT peacock: the branch (stems, feet, scroll curls). The feet were one solid shape in a clip loop (dark toe lines as gaps); the step 3 colour picture showed it as a blob, so since A-083 the feet are the picture's gold inside the loop as its dark lines cut it ('pieces'): each foot with its toes, each claw and each branch piece is its own smoothed gold shape, the dark lines between them stay open (fabric), and no outline ring runs over them. Clicked toe strokes were tried first and merged into a blob. Other strokes are found automatically inside the region (picture pixels) by good continuation at junctions; clicked lines override where needed. 13 Dec 2026 (A-079). Two stems are clicked by hand (left flower stem; the big S scroll from the junction round to its curl; the lower flower's stem to the bottom leaves, kept when strokes moved to the uncut skeleton, A-080): automatic grouping doubled back at a junction blob there. The left flower's centre ring is kept out of the automatic strokes ('drop' points on it): it is drawn with the flower in (d2).",
  "feet": {
   "type": "shape",
+  "pieces": true,
   "seed": [
    900,
    1335
@@ -171,6 +172,24 @@
      1068,
      1692
     ]
+   ]
+  ],
+  "drop": [
+   [
+    421,
+    1173
+   ],
+   [
+    421,
+    1223
+   ],
+   [
+    396,
+    1198
+   ],
+   [
+    446,
+    1198
    ]
   ]
  }

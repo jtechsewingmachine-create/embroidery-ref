@@ -91,7 +91,17 @@ Wing top at 2.4 mm like the wing outline (new `"width"` on a line part). Gold st
 leftover check and drawn: 6 short wing-scale arcs (clicked), cheek and thigh crescents (shapes). Left undrawn on purpose:
 pieces under 1 mm² (petal-joint wedges round the left flower, two branch junction specks). Layer checks pass; earlier
 layers keep their known misses (4 pearls, one tail point 0.308 mm). Next: step 3, a clean colour picture of the whole
-redraw for the owner's approval. Waiting for the owner's OK.
+redraw for the owner's approval. Owner: "yes continue" (eyes scaled to each picture eye accepted).
+Step 3 colour picture sent 13 Dec (A-083): `redraw.py parts ... --colour [--edge feet]`, `samples/redraw/p07_step3_*`:
+every part drawn as vectors (cairo, 2x) in thread colours; fills = the areas the lines close, coloured by the picture's
+main colour there (details and the chest pearls left out of the count; two colours that meet at a dark line only, e.g.
+belly maroon / thigh blue, two-tone leaf, are split at that line's middle); maroon shown as magenta (thread rule).
+The picture showed two weak spots in approved layers, now redrawn: feet (b2) were one blob -> `"pieces": true` shape =
+the picture's gold cut by its dark lines (each foot with toes, each claw, branch bits; no outline ring over them; clicked
+toe strokes were tried and merged); left flower lost its petals -> six gold wedges (d2 `flower_left_petals`), the flower
+ring kept out of the branch's auto strokes (`drop`). Feet options for the owner: A gaps show the cloth, B dark brown
+edge like the picture (`--edge feet`). 101 fills (ivory 14, maroon 25, blue 9, green 53); 3 too small to sew as fill
+(gap between lower toes 2.2 mm2, two tail slivers 0.3 mm2) to merge in step 4. Waiting for the owner's OK and A or B.
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many

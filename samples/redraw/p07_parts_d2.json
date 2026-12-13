@@ -1,5 +1,5 @@
 {
- "_about": "Layer (d2) of the ChatGPT peacock (A-082): feather eyes (one eye shape from the medians of the picture's 12, copied onto each and scaled to that eye's size, since the picture's eyes grow 8.8 to 11.5 mm toward the tail tip), head eye (fix 6), flower centres (fix 7), the paisley's cream ring, and the wing top at the wing outline's 2.4 mm. Also the gold left after (c): five short wing-scale arcs that (c) dropped as junction hooks, and two gold crescents (cheek, thigh) drawn as shapes like the beak.",
+ "_about": "Layer (d2) of the ChatGPT peacock (A-082): feather eyes (one eye shape from the medians of the picture's 12, copied onto each and scaled to that eye's size, since the picture's eyes grow 8.8 to 11.5 mm toward the tail tip), head eye (fix 6), flower centres (fix 7), the paisley's cream ring, and the wing top at the wing outline's 2.4 mm. Also the gold left after (c): five short wing-scale arcs that (c) dropped as junction hooks, and two gold crescents (cheek, thigh) drawn as shapes like the beak. Step 3 (A-083): the left flower's six gold wedges between its petals (ring to outline, at the picture's width), missed as 'pieces under 1 mm2'.",
  "wing_top": {
   "type": "line",
   "lines": [
@@ -231,6 +231,71 @@
    [
     1025,
     1290
+   ]
+  ]
+ },
+ "flower_left_petals": {
+  "type": "strokes",
+  "lines": [
+   [
+    [
+     396,
+     1171
+    ],
+    [
+     382,
+     1155
+    ]
+   ],
+   [
+    [
+     433,
+     1162
+    ],
+    [
+     437,
+     1142
+    ]
+   ],
+   [
+    [
+     457,
+     1189
+    ],
+    [
+     478,
+     1186
+    ]
+   ],
+   [
+    [
+     446,
+     1225
+    ],
+    [
+     460,
+     1241
+    ]
+   ],
+   [
+    [
+     412,
+     1233
+    ],
+    [
+     405,
+     1253
+    ]
+   ],
+   [
+    [
+     387,
+     1204
+    ],
+    [
+     364,
+     1210
+    ]
    ]
   ]
  }
