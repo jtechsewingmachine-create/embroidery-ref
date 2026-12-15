@@ -138,6 +138,13 @@ picture gold pieces too thin for satin that no part draws (0.8-4 mm2, under 1 mm
 along the centre line + a dark single-run edge; the moon was a 1.6 mm bar from (c), now left out there (`drop` in
 p07_parts_c.json chest_bands). P07FULL 52,074 stitches, 511 trims; P07HEAD unchanged (5,317). Next: owner sews P07HEAD,
 decides the gold weight (165 mm or thinner inner lines) before P07FULL is sewn.
+A-088 (15 Dec): owner sewed P07FULL: front close to the picture; threads broke on needles 1, 2, 5, 12; back messy.
+Causes in the file: blend satins 4-5 mm (needle 1 magenta, needle 3 green), gold blend bean (21% of needle 5's stitches
+re-entered a hole), 14 five-pass "eye shine" tacks on light specks (needle 12; only the head eye should have one).
+Fixes in stitch_part.py: solids split at 4.5 mm (random phase), gold blend lines single pass, eye shine only inside the
+head eye (3 passes), dark gold edges not split at corners (353 -> 108 pieces). P07FULL2.dst: 52,072 stitches, satins
+over 4.6 mm on needle 3 204 -> 37, needle 1 91 -> 20, needle 5 120 -> 20; needle 5 same-hole 366 -> 74. Zari (needle 2)
+unchanged: its breaks are speed/tension/thread, not stitch shape. Next: owner sews P07FULL2 (zari block slower).
 
 Lessons from P-06 that still hold: a one-line stroke of exactly 1.5 mm sewed as running stitch (fixed in digitise.py,
 A-074); always check the DST itself, not only the preview (measure stitch counts per colour; satin lines have many

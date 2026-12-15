@@ -32,7 +32,9 @@ COLOUR = {**THREAD, "magenta": THREAD["maroon"], "shine": THREAD["ivory"], "gold
 ORDER = ("blue", "green", "maroon", "ivory", "ivory_d", "blue_d", "magenta", "shine", "goldfill", "gold", "dark")
 COLOUR.update({k + "_d": COLOUR[k] for k in ("ivory", "blue")})
 DARK_RUN = {"running_stitch_length_mm": 1.0, "bean_stitch_repeats": 1}
-GOLD_RUN = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 1}   # thin gold (drop rings, moon): gold blend bean   # 0.4 mm picture lines: a short bean stitch
+# thin gold (drop rings, moon): one pass; the bean version sent 21% of needle 5's stitches back into the same
+# hole and needle 5 broke on the sew-out (A-088)
+GOLD_RUN = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 0}   # 0.4 mm picture lines: a short bean stitch
 RUNG_MM = 2.5                                            # rung spacing on two-rail satins
 
 
@@ -154,7 +156,8 @@ def satin_column(left, right, step_px):
     return " ".join([poly_d(L, False), poly_d(R, False)] + rungs)
 
 
-SATIN_SOLID_MM = 5.0                                     # a solid this narrow (dot, crescent, drop, eye) is sewn as satin
+SATIN_SOLID_MM = 5.0
+SOLID_SPLIT_MM = 4.5                                     # longest satin stitch in a blend solid (A-088)                                     # a solid this narrow (dot, crescent, drop, eye) is sewn as satin
 
 
 def solid_satin(cont, step_px):
@@ -219,7 +222,7 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
     def dark_lines(chains, note, colour="dark", min_mm=1.0, bean=True, gold=False):
         for c_ in chains:
             closed_small = np.hypot(*(c_[0] - c_[-1])) < 2 and np.linalg.norm(np.diff(c_, axis=0), axis=1).sum() * mm < 12
-            for piece in [c_] if closed_small else split_sharp(c_, mm):
+            for piece in [c_]:                       # a running line turns corners itself: splitting only added trims
                 if np.linalg.norm(np.diff(piece, axis=0), axis=1).sum() * mm < min_mm:
                     continue
                 run = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 0} if closed_small else DARK_RUN
@@ -229,7 +232,7 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
                     run = GOLD_RUN
                     report["gold_bean"] += 1
                 if note == "eye shine":
-                    run = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 2}
+                    run = {"running_stitch_length_mm": 0.8, "bean_stitch_repeats": 1}
                 q_ = rd.resample(piece, 2.0)[0]
                 add(colour, poly_d(q_, False), "fill:none;stroke:%s;stroke-width:%.3f"
                     % (COLOUR[colour], 0.3 / mm), {**run, **dg.lock_params(), "trim_after": "True"}, note, q_)
@@ -286,6 +289,9 @@ def build_part(img, height, parts_files, part, fabric, edged=()):
             prm = stroke_params(max(sol[1], dg.PROFILE["satin"]["min_width_mm"]), colour == "gold", fabric)
             prm["satin_column"] = "True"
             prm["trim_after"] = "True"                     # no thread sewn across the cloth to the next dot
+            # P07FULL sew-out (A-088): ~1,900 blend satin stitches over 4 mm and needle 1 broke at the wing
+            # feathers; split them at 4.5 mm, random phase so the split holes do not line up into a seam
+            prm.update(max_stitch_length_mm=SOLID_SPLIT_MM, random_split_phase="True")
             add(colour, d_, "fill:none;stroke:%s;stroke-width:%.3f" % (COLOUR[colour], 0.1 / mm),
                 prm, note + " (satin)")
             report["satin_columns"] += 1
@@ -627,7 +633,15 @@ def add_dark_lines(img, res, r, ring_sewn, line_masks, clip_mask, on_top, mm, da
             if 2 * cv2.distanceTransform(piece.astype(np.uint8), cv2.DIST_L2, 5).max() * mm < 1.2:
                 dark_lines([smooth(np.array(c_, float)[:, ::-1], 3.0) for c_ in skeleton_lines(piece)
                             if len(c_) * mm >= 2.0], "thin %s line" % k, colour)
-    n, lab, st, cen = cv2.connectedComponentsWithStats((m["ivory"] & on_top & clip_mask).astype(np.uint8), connectivity=8)
+    # the shine is the head eye's only: elsewhere light specks on magenta matched and got 5-pass tacks (14 of them,
+    # needle 12 broke, A-088)
+    iris_zone = np.zeros(shape, bool)
+    for P in res["parts"].values():
+        if P["type"] == "head_eye":
+            for m_ in rd.part_masks(P, shape, mm):
+                iris_zone |= m_
+    n, lab, st, cen = cv2.connectedComponentsWithStats((m["ivory"] & on_top & iris_zone & clip_mask).astype(np.uint8),
+                                                       connectivity=8)
     iris = cv2.erode(on_top.astype(np.uint8), rd.disc(0.2 / mm)) > 0
     for i in range(1, n):
         x, y = cen[i]
