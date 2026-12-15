@@ -4,6 +4,19 @@ This is what the P-07 peacock taught us (A-075 to A-088), written as a method fo
 Every rule cites the test or Audit Log row it came from. The step-by-step history of the peacock is in
 `notes/p07-redraw-log.md`.
 
+## 0. Can we do this picture? (decide before quoting a customer)
+
+Sort every element of the customer's picture into one of three groups and tell the customer before taking money:
+
+| Group | Examples | What we do |
+| --- | --- | --- |
+| Machine can do it | flat motifs with outlines (peacock, lotus, mango/paisley, elephant, vines, borders), colour fills, satin lines, zari lines, dots and pearls >= 2.5 mm | our method below |
+| Machine can only imitate it | aari/zardozi hand work, French knots, bead and stone rows, cutdana, mirror work | a flat stitched version (pearls as satin dots, stones as satin shapes with a zari ring); show the customer the colour picture first and say it is a machine version |
+| Out of scope for now | photo-like shading, faces, text under 5 mm, sequins (no device, A-049), sheer fabric, garments other than blouses (A-047) | say no, or outsource |
+
+Also ask: blouse part (back neck, front, sleeve), size, fabric (cotton is calibrated; silk and polyester are not yet,
+B-02/B-03), cloth colour (maroon vanishes on red: use magenta), thread colours (shop cones are fine).
+
 ## 1. The method (any design)
 
 Each step: do it, show the owner, wait for his OK. Never skip a step to save time; the owner wants accuracy, not
@@ -81,6 +94,20 @@ needed again.
 - Back tails are clipped by hand; the blouse lining covers the back (A-067). About 500 trims for a full 150 mm
   peacock is expected.
 
+## 5b. Testing from a distance (the person at the machine is not the person making the file)
+
+Send with every DST: the preview PNG, the needle list (colour step -> needle), the size and placement (where the
+centre of the design sits on the blouse piece), the speed advice (zari block slower) and this request for results:
+
+1. Photo of the whole front, straight on, in daylight, and the same of the back.
+2. Close-ups of anything that looks wrong (gaps, puckering, loops, frayed thread).
+3. For every thread break: the needle number and the stitch number shown on the screen.
+4. Fabric, stabiliser, speed used, and anything changed on the machine.
+
+The file maker compares the photos with the preview, finds each fault's cause in the file (stitch number -> the
+part), fixes it, logs it in the Audit Log, and sends a new version. A design is passed only on a sew-out photo,
+never on a preview (A-075, A-088).
+
 ## 6. Owner preferences (keep for every design)
 
 - Shapes, lines, dots and widths must match the picture; colours may change (A-075).
@@ -109,3 +136,14 @@ To build before the first multi-motif order:
 4. **Clicked points.** Layer (b) lines go through points that the AI picks on the picture and writes into a parts
    JSON. This works, but it takes the AI several rounds per motif. Expect about one working day of AI time per new
    motif plus owner reviews, less for repeats of known motifs.
+
+## 8. When is this ready to sell? (gate for Segment 5)
+
+The method is clear; it is proven on one motif. Before charging customers for designs made from their photos:
+
+1. P07FULL2 sews without thread breaks (P-07 passes).
+2. A second, different motif (P-08) is made by a fresh AI session from this playbook alone and passes the sew-out
+   in at most two rounds. This proves the handoff works, not only the AI that wrote it.
+3. One full customer-style layout with several motifs (P-09: back-neck design) is composed and passes.
+4. The time per design is known (AI hours + rounds), so a price can be set.
+5. Silk or polyester: one test (B-02/B-03) before the first order on that fabric.
