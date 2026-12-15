@@ -17,7 +17,7 @@ and polyester, plus blends of these. Caps, T-shirts, polos, fleece and other gar
 | Plan, Knowledge Base, Audit Log, Test Log, Workflow (order steps, customer questions, limits) | Claude Doc "AI Embroidery Digitising Project": https://claude.ai/artifact/WWhdw3YCaXvJMezGKJbqpf |
 | Toolkit code, sample files, this handoff | This repo |
 | Machine photo, parts and specs | `notes/machine.md` |
-| Machine manual | Not stored here (the repo is public; add it under `manual/` once the repo is private). Official download: https://www.dahaobj.com/content/details89_509.html (BECS-A15 owner's manual, General Part, version 2020-04). Ask the owner to attach the PDF if you need it. |
+| Machine manual | `BECS-A15 Owner Manual 2020-04.pdf` in the repo root (the owner put it there and keeps it there; official download: https://www.dahaobj.com/content/details89_509.html). **Never remove, move or rename it**: only the owner decides that (owner, 15 Dec 2026). |
 
 ## Session start routine
 
@@ -51,6 +51,8 @@ attach them when a segment needs them.
 - Research continues until a topic is fully covered, not nearly covered. Gather widely, then filter.
   If a source cannot be fetched, ask the owner to download and attach it.
 - Do not guess machine facts. Check the manual or ask.
+- Never delete or move the owner's files (the manual PDF, reference pictures, sew-out photos) unless he asks for it.
+- Codex and other AI tools start from `AGENTS.md`, which points here. Keep this file the single handoff.
 
 ## Segments
 
