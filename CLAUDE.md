@@ -38,8 +38,11 @@ Segment 5 is now: real orders. For each order:
 1. Run the "can we do this picture?" check (playbook section 0) and tell the customer what we can make.
 2. Make each element by the playbook method; deliver the parts we can make well, not the whole picture at any cost.
 3. Test by sew-out photos (playbook section 5b); fix; log.
+Open tests to run when there is time are listed in `notes/pending-tests.md`.
 Build missing tools only when an order needs them (playbook section 7: putting motifs together, colours read
 from the picture, new part types). Before the first order on silk or polyester, run one test (B-02/B-03).
+
+Owner's next own task (15 Dec): learning the machine's controls from the manual (`BECS-A15 Owner Manual 2020-04.pdf`).
 
 Customer reference photos (Instagram screenshots) are not in this repo because the repo is public: ask the owner to
 attach them when a segment needs them.
@@ -54,8 +57,8 @@ attach them when a segment needs them.
   If a source cannot be fetched, ask the owner to download and attach it.
 - Do not guess machine facts. Check the manual or ask.
 - Never delete or move the owner's files (the manual PDF, reference pictures, sew-out photos) unless he asks for it.
-- Work in a Claude session with a code workspace and this repo (Claude Code or Claude with a cloud workspace): it
-  runs the toolkit, pushes to GitHub and opens the Claude Doc. Other coding agents start from `AGENTS.md`, which
+- Work in a Claude chat that has a code workspace and this repo (how P-07 was made; Claude Code works the same): it
+  runs the toolkit, pushes to GitHub and opens the Claude Doc. To start: "Read CLAUDE.md and start a new order". Other coding agents start from `AGENTS.md`, which
   points here; a plain chat without a code workspace cannot build DST files. Keep this file the single handoff.
 
 ## Segments
@@ -115,7 +118,8 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `CLAUDE.md`: this handoff
 - `notes/design-playbook.md`: the method for any design and every stitch rule learned, with sources (read first)
 - `notes/p07-redraw-log.md`: the P-07 peacock's step-by-step log (A-076 to A-088)
-- `tools/dst_inspect.py`: prints a DST file's stats and renders a preview PNG
+- `notes/pending-tests.md`: tests and questions not yet proven on the machine
+- `tools/dst_inspect.py`: prints a DST file's stats, a thread-break check per colour block (`--needles`), and a preview PNG
 - `tools/dst_trim_check.py`: self-check that pyembroidery writes a trim as C01 (default 3) consecutive jumps
 - `tools/inkstitch_params.py`: lists every Ink/Stitch parameter and default from its source code
 - `notes/inkstitch-params-v3.3.0.md`: that list for Ink/Stitch v3.3.0 (same on main, 5 Dec 2026)
