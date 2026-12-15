@@ -137,13 +137,17 @@ To build before the first multi-motif order:
    JSON. This works, but it takes the AI several rounds per motif. Expect about one working day of AI time per new
    motif plus owner reviews, less for repeats of known motifs.
 
-## 8. When is this ready to sell? (gate for Segment 5)
+## 8. Taking orders (owner decision, 15 Dec 2026, A-091)
 
-The method is clear; it is proven on one motif. Before charging customers for designs made from their photos:
+We take real orders now, on these terms: we make the elements of a customer's picture that the machine can do well
+(section 0), each by the method above, and tell the customer what is included before they pay. Known risks, checked
+on the first orders:
 
-1. P07FULL2 sews without thread breaks (P-07 passes).
-2. A second, different motif (P-08) is made by a fresh AI session from this playbook alone and passes the sew-out
-   in at most two rounds. This proves the handoff works, not only the AI that wrote it.
-3. One full customer-style layout with several motifs (P-09: back-neck design) is composed and passes.
-4. The time per design is known (AI hours + rounds), so a price can be set.
-5. Silk or polyester: one test (B-02/B-03) before the first order on that fabric.
+1. The thread-break fixes (A-088) have not been sewn yet: watch needles 1, 2, 5 and 12 on the first order and ask
+   for stitch numbers at any break.
+2. Only one motif (the peacock) has been made by this method. A new kind of motif may need a new part type in
+   `redraw.py`: add it, test it, and write it into this playbook.
+3. Several motifs in one design: the tool that puts them together is not built (section 7); build it with the
+   first order that needs it.
+4. Silk and polyester: one test (B-02/B-03) before the first order on that fabric.
+5. Time per design: note the AI hours and test rounds on each order in the Audit Log, to set prices.
