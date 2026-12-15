@@ -1,0 +1,10 @@
+{
+ "_about": "Layer (b1) of the ChatGPT peacock: the peacock's main parts. Points are picture pixels (2048 x 2048) clicked along each gold line, in order; redraw.py follows the line between them. Chosen by eye, 13 Dec 2026 (A-078).",
+ "wing_oval":   {"type": "line", "lines": [[[842, 785], [816, 1027], [940, 1131], [985, 1145]]]},
+ "wing_lower":  {"type": "line", "lines": [[[985, 1145], [1037, 1164], [1110, 1157], [1277, 1143], [1354, 1108], [1382, 1085]]]},
+ "belly":       {"type": "line", "lines": [[[895, 1168], [933, 1258], [1020, 1327]], [[733, 1264], [846, 1289], [959, 1297]]]},
+ "belly_tail":  {"type": "line", "lines": [[[1063, 1180], [1093, 1221], [1106, 1268]]]},
+ "crest_stems": {"type": "line", "lines": [[[705, 287], [713, 223]], [[727, 287], [773, 215]], [[756, 290], [818, 250]]]},
+ "beak":        {"type": "shape", "seed": [570, 456],
+                 "clip": [[505, 562], [498, 520], [540, 460], [578, 428], [594, 422], [612, 452], [648, 465], [642, 500], [600, 506], [540, 536], [515, 562]]}
+}

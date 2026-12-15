@@ -1,0 +1,28 @@
+Design Details
+==============================
+
+Title: embroidery
+Size (mm): 34.19 x 58.46
+Stitches: 5472
+Colors: 6
+
+Thread Order
+===========================
+
+1 None #None - None (#1f5fa8)
+2 None #None - None (#f3ead2)
+3 None #None - None (#c2185b)
+4 None #None - None (#f3ead2)
+5 None #None - None (#b8860b)
+6 None #None - None (#d4af37)
+7 None #None - None (#3c2a11)
+
+Thread Used
+===========================
+
+None #None - None (#d4af37)
+None #None - None (#3c2a11)
+None #None - None (#1f5fa8)
+None #None - None (#c2185b)
+None #None - None (#f3ead2)
+None #None - None (#b8860b)

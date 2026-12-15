@@ -1,0 +1,280 @@
+{
+ "_about": "Layer (d1) of the ChatGPT peacock: chest pearls and drops (A-081). Pearl rows: the picture's pearl centres in order; the end pearls stay, the rest are spaced evenly along the row's curve at size d (mm, at least 2.5, the picture's pearl with its brown ring) with at least 1 mm between pearls (A-076 fix 2). Drops: each seed is a picture drop; one solid gold teardrop is made from the average of the set and copied onto each, turned to its tip (fix 3). The lower drops are a second set (smaller in the picture). Each pearl may move up to 0.5 mm across its row to sit centred between the drawn lines; the lower double row is staggered (bricks) at 2.8 mm so the rows keep 1 mm apart.",
+ "pearls": {
+  "type": "pearls",
+  "rows": [
+   {
+    "d": 2.5,
+    "points": [
+     [
+      602,
+      770
+     ],
+     [
+      628,
+      784
+     ],
+     [
+      657,
+      792
+     ],
+     [
+      687,
+      795
+     ],
+     [
+      717,
+      792
+     ],
+     [
+      747,
+      785
+     ],
+     [
+      776,
+      775
+     ],
+     [
+      803,
+      761
+     ]
+    ]
+   },
+   {
+    "d": 2.8,
+    "points": [
+     [
+      574,
+      808
+     ],
+     [
+      603,
+      824
+     ],
+     [
+      635,
+      834
+     ],
+     [
+      668,
+      839
+     ],
+     [
+      702,
+      839
+     ],
+     [
+      736,
+      833
+     ],
+     [
+      768,
+      824
+     ]
+    ]
+   },
+   {
+    "d": 3.0,
+    "points": [
+     [
+      549,
+      854
+     ],
+     [
+      579,
+      871
+     ],
+     [
+      612,
+      883
+     ],
+     [
+      647,
+      889
+     ],
+     [
+      682,
+      891
+     ],
+     [
+      718,
+      888
+     ],
+     [
+      752,
+      880
+     ]
+    ]
+   },
+   {
+    "d": 3.0,
+    "points": [
+     [
+      520,
+      969
+     ],
+     [
+      552,
+      982
+     ],
+     [
+      586,
+      990
+     ],
+     [
+      621,
+      992
+     ],
+     [
+      655,
+      991
+     ],
+     [
+      689,
+      984
+     ],
+     [
+      722,
+      973
+     ],
+     [
+      754,
+      959
+     ]
+    ]
+   },
+   {
+    "d": 2.8,
+    "points": [
+     [
+      571,
+      1127
+     ],
+     [
+      606,
+      1131
+     ],
+     [
+      641,
+      1131
+     ],
+     [
+      676,
+      1127
+     ],
+     [
+      710,
+      1119
+     ],
+     [
+      744,
+      1107
+     ],
+     [
+      775,
+      1091
+     ],
+     [
+      805,
+      1071
+     ]
+    ],
+    "centre": false
+   },
+   {
+    "d": 2.8,
+    "points": [
+     [
+      613,
+      1169
+     ],
+     [
+      647,
+      1169
+     ],
+     [
+      682,
+      1165
+     ],
+     [
+      715,
+      1158
+     ],
+     [
+      748,
+      1147
+     ],
+     [
+      779,
+      1133
+     ],
+     [
+      809,
+      1116
+     ],
+     [
+      836,
+      1095
+     ]
+    ],
+    "stagger": 4,
+    "centre": false
+   }
+  ],
+  "single": [
+   [
+    832,
+    1241,
+    2.8
+   ]
+  ]
+ },
+ "drops_band": {
+  "type": "drops",
+  "reach_mm": 3.2,
+  "seeds": [
+   [
+    533,
+    1031
+   ],
+   [
+    577,
+    1044
+   ],
+   [
+    625,
+    1049
+   ],
+   [
+    672,
+    1044
+   ],
+   [
+    718,
+    1031
+   ],
+   [
+    762,
+    1011
+   ]
+  ]
+ },
+ "drops_lower": {
+  "type": "drops",
+  "reach_mm": 3.2,
+  "seeds": [
+   [
+    843,
+    1185
+   ],
+   [
+    799,
+    1210
+   ],
+   [
+    753,
+    1229
+   ]
+  ]
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "_about": "Step 4 first sew-out (A-075, A-084): head and neck of the P-07 redraw, closed at the bottom by the chest's first gold line (under the neck pearls), so the neck's fill has a finished edge. Everything whose centre line is mostly inside the clip is sewn; lines and fills are cut at the clip. dark_lines (A-085): the picture's thin dark lines sewn as dark brown bean stitch, last.",
+ "name": "head and neck",
+ "clip": [
+  [
+   300,
+   0
+  ],
+  [
+   1000,
+   0
+  ],
+  [
+   1000,
+   700
+  ],
+  [
+   862,
+   758
+  ],
+  [
+   830,
+   790
+  ],
+  [
+   780,
+   812
+  ],
+  [
+   700,
+   827
+  ],
+  [
+   600,
+   812
+  ],
+  [
+   560,
+   802
+  ],
+  [
+   300,
+   802
+  ]
+ ],
+ "dark_lines": true
+}

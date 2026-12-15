@@ -1,0 +1,53 @@
+{
+ "parts": {
+  "pearls": {
+   "type": "pearls",
+   "count": 33,
+   "d_mm": [
+    2.5,
+    2.8,
+    3.0
+   ],
+   "gap_min_mm": 1.03,
+   "row_curve_dev_max_mm": 0.051,
+   "under_lines_max_mm": 0.37,
+   "pass": false
+  },
+  "drops_band": {
+   "type": "drops",
+   "count": 6,
+   "size_mm": [
+    3.65,
+    5.06
+   ],
+   "shape_dev_max_mm": 0.127,
+   "shape_dev_each_mm": [
+    0.08,
+    0.08,
+    0.06,
+    0.1,
+    0.13,
+    0.07
+   ],
+   "under_lines_mm2": 0.33,
+   "pass": true
+  },
+  "drops_lower": {
+   "type": "drops",
+   "count": 3,
+   "size_mm": [
+    3.52,
+    4.86
+   ],
+   "shape_dev_max_mm": 0.107,
+   "shape_dev_each_mm": [
+    0.07,
+    0.08,
+    0.11
+   ],
+   "under_lines_mm2": 0.0,
+   "pass": true
+  }
+ },
+ "pass": false
+}

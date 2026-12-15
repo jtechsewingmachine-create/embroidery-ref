@@ -1,0 +1,302 @@
+{
+ "_about": "Layer (d2) of the ChatGPT peacock (A-082): feather eyes (one eye shape from the medians of the picture's 12, copied onto each and scaled to that eye's size, since the picture's eyes grow 8.8 to 11.5 mm toward the tail tip), head eye (fix 6), flower centres (fix 7), the paisley's cream ring, and the wing top at the wing outline's 2.4 mm. Also the gold left after (c): five short wing-scale arcs that (c) dropped as junction hooks, and two gold crescents (cheek, thigh) drawn as shapes like the beak. Step 3 (A-083): the left flower's six gold wedges between its petals (ring to outline, at the picture's width), missed as 'pieces under 1 mm2'.",
+ "wing_top": {
+  "type": "line",
+  "lines": [
+   [
+    [
+     850,
+     780
+    ],
+    [
+     900,
+     763
+    ],
+    [
+     950,
+     760
+    ],
+    [
+     1000,
+     767
+    ],
+    [
+     1050,
+     782
+    ],
+    [
+     1100,
+     807
+    ],
+    [
+     1150,
+     841
+    ],
+    [
+     1200,
+     885
+    ],
+    [
+     1250,
+     938
+    ],
+    [
+     1300,
+     989
+    ],
+    [
+     1350,
+     1027
+    ],
+    [
+     1385,
+     1045
+    ]
+   ]
+  ],
+  "width": 2.4
+ },
+ "feather_eyes": {
+  "type": "eyes",
+  "region": [
+   [
+    1000,
+    1150
+   ],
+   [
+    1800,
+    1150
+   ],
+   [
+    1800,
+    1950
+   ],
+   [
+    1000,
+    1950
+   ]
+  ],
+  "scale_each": true
+ },
+ "head_eye": {
+  "type": "head_eye",
+  "outline_at": [
+   700,
+   354
+  ],
+  "iris_at": [
+   685,
+   404
+  ],
+  "iris_min_mm": 3.0
+ },
+ "flower_left": {
+  "type": "ring",
+  "inside": [
+   421,
+   1198
+  ],
+  "dot": {
+   "colour": "ivory",
+   "d_min": 2.5
+  }
+ },
+ "flower_lower": {
+  "type": "ring",
+  "inside": [
+   997,
+   1592
+  ],
+  "dot": {
+   "colour": "maroon",
+   "d_min": 2.5
+  }
+ },
+ "paisley_ring": {
+  "type": "ring",
+  "inside": [
+   880,
+   1430
+  ]
+ },
+ "wing_scale_joins": {
+  "type": "line",
+  "lines": [
+   [
+    [
+     924,
+     778
+    ],
+    [
+     942,
+     804
+    ]
+   ],
+   [
+    [
+     872,
+     791
+    ],
+    [
+     887,
+     817
+    ]
+   ],
+   [
+    [
+     953,
+     837
+    ],
+    [
+     960,
+     860
+    ]
+   ],
+   [
+    [
+     897,
+     849
+    ],
+    [
+     906,
+     869
+    ]
+   ],
+   [
+    [
+     949,
+     885
+    ],
+    [
+     926,
+     887
+    ]
+   ],
+   [
+    [
+     982,
+     811
+    ],
+    [
+     959,
+     819
+    ]
+   ]
+  ]
+ },
+ "cheek_crescent": {
+  "type": "shape",
+  "seed": [
+   780,
+   459
+  ],
+  "clip": [
+   [
+    750,
+    410
+   ],
+   [
+    815,
+    410
+   ],
+   [
+    815,
+    505
+   ],
+   [
+    750,
+    505
+   ]
+  ]
+ },
+ "thigh_crescent": {
+  "type": "shape",
+  "seed": [
+   1045,
+   1251
+  ],
+  "clip": [
+   [
+    1025,
+    1215
+   ],
+   [
+    1068,
+    1215
+   ],
+   [
+    1068,
+    1290
+   ],
+   [
+    1025,
+    1290
+   ]
+  ]
+ },
+ "flower_left_petals": {
+  "type": "strokes",
+  "lines": [
+   [
+    [
+     396,
+     1171
+    ],
+    [
+     382,
+     1155
+    ]
+   ],
+   [
+    [
+     433,
+     1162
+    ],
+    [
+     437,
+     1142
+    ]
+   ],
+   [
+    [
+     457,
+     1189
+    ],
+    [
+     478,
+     1186
+    ]
+   ],
+   [
+    [
+     446,
+     1225
+    ],
+    [
+     460,
+     1241
+    ]
+   ],
+   [
+    [
+     412,
+     1233
+    ],
+    [
+     405,
+     1253
+    ]
+   ],
+   [
+    [
+     387,
+     1204
+    ],
+    [
+     364,
+     1210
+    ]
+   ]
+  ]
+ }
+}
