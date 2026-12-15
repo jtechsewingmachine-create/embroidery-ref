@@ -32,12 +32,17 @@ Read `notes/design-playbook.md` before any design work: it is the method (custom
 fit check -> redraw in layers -> colour picture -> stitch part -> sew-out -> fixes) and every stitch rule learned so far,
 with its source. The peacock's step-by-step history is in `notes/p07-redraw-log.md`.
 
-Where we are: P-07 (the ChatGPT peacock, 150 mm tall) was redrawn with that method and sewn by the owner on 15 Dec.
-The front matched the picture; threads broke on needles 1, 2, 5 and 12. P07FULL2.dst (A-088) removes the causes found
-in the file. Next:
-1. Owner sews P07FULL2 (zari block slower). If it sews clean, P-07 passes.
-2. Prove the method on a second, different motif from the owner's reference (lotus, temple band or neckline vine).
-3. Build what multi-motif orders need (playbook section 7): compose tool, palette from the picture, general part types.
+Where we are (owner, 15 Dec 2026, A-091): Segment 4 is closed. P-07 passed on the owner's call: the front matched
+the picture; the thread-break fixes (P07FULL2, A-088) were not sewn, so the first real order checks them.
+Segment 5 is now: real orders. For each order:
+1. Run the "can we do this picture?" check (playbook section 0) and tell the customer what we can make.
+2. Make each element by the playbook method; deliver the parts we can make well, not the whole picture at any cost.
+3. Test by sew-out photos (playbook section 5b); fix; log.
+Open tests to run when there is time are listed in `notes/pending-tests.md`.
+Build missing tools only when an order needs them (playbook section 7: putting motifs together, colours read
+from the picture, new part types). Before the first order on silk or polyester, run one test (B-02/B-03).
+
+Owner's next own task (15 Dec): learning the machine's controls from the manual (`BECS-A15 Owner Manual 2020-04.pdf`).
 
 Customer reference photos (Instagram screenshots) are not in this repo because the repo is public: ask the owner to
 attach them when a segment needs them.
@@ -52,7 +57,9 @@ attach them when a segment needs them.
   If a source cannot be fetched, ask the owner to download and attach it.
 - Do not guess machine facts. Check the manual or ask.
 - Never delete or move the owner's files (the manual PDF, reference pictures, sew-out photos) unless he asks for it.
-- Codex and other AI tools start from `AGENTS.md`, which points here. Keep this file the single handoff.
+- Work in a Claude chat that has a code workspace and this repo (how P-07 was made; Claude Code works the same): it
+  runs the toolkit, pushes to GitHub and opens the Claude Doc. To start: "Read CLAUDE.md and start a new order". Other coding agents start from `AGENTS.md`, which
+  points here; a plain chat without a code workspace cannot build DST files. Keep this file the single handoff.
 
 ## Segments
 
@@ -62,9 +69,9 @@ attach them when a segment needs them.
 3. Calibration: cotton done 9 Dec 2026 (B-01, S05LINE, S-13; values in `toolkit/profile.json`); silk and polyester
    runs (B-02, B-03) deferred until offcuts are available (A-054, A-057)
 4. Pilot designs: blouse work (back-neck border, sleeve border, small motif), then a customer-style order:
-   reference screenshot + description -> questions -> sample design -> approval -> DST (A-068, Workflow tab)  <- NOW
-   (now: P-07 peacock sewn, P07FULL2 to confirm; then a second motif; see "Next session: start here")
-5. Workflow and live: customer Q&A form, runbook, first real orders
+   reference screenshot + description -> questions -> sample design -> approval -> DST (A-068, Workflow tab):
+   done 15 Dec 2026 (P-07 passed on the owner's call, A-091)
+5. Workflow and live: customer Q&A form, runbook, first real orders  <- NOW
 
 Each segment ends at a gate described in the Plan tab.
 
@@ -111,7 +118,8 @@ whether the controller accepts a DST with the extended header (thread colours).
 - `CLAUDE.md`: this handoff
 - `notes/design-playbook.md`: the method for any design and every stitch rule learned, with sources (read first)
 - `notes/p07-redraw-log.md`: the P-07 peacock's step-by-step log (A-076 to A-088)
-- `tools/dst_inspect.py`: prints a DST file's stats and renders a preview PNG
+- `notes/pending-tests.md`: tests and questions not yet proven on the machine
+- `tools/dst_inspect.py`: prints a DST file's stats, a thread-break check per colour block (`--needles`), and a preview PNG
 - `tools/dst_trim_check.py`: self-check that pyembroidery writes a trim as C01 (default 3) consecutive jumps
 - `tools/inkstitch_params.py`: lists every Ink/Stitch parameter and default from its source code
 - `notes/inkstitch-params-v3.3.0.md`: that list for Ink/Stitch v3.3.0 (same on main, 5 Dec 2026)
@@ -161,7 +169,7 @@ Ink/Stitch's PNG export needs Inkscape, so `digitise.py` draws its own preview: 
 in the artwork's colours, close to the stitch-out (A-074). Ink/Stitch makes a one-line stroke satin only when it is wider
 than `min_satin_stroke_width_mm` (the toolkit writes 1.45).
 
-## Status (15 Dec 2026)
+## Status (15 Dec 2026, Segment 4 closed)
 
 Segment 2 done: G-01 and G-02 passed on the machine. Segment 3 on cotton done: fill spacing 0.22 mm, pull comp 0.2 mm,
 satins over 7 mm become fills, satin spacing 0.3 mm (T-02), zari for running (2 mm) and satin only, tacked at 1.2 mm (P-01), zari fills flagged, shop's zari
@@ -176,7 +184,8 @@ reference photo; every zari shape now gets trim_after (no zari hops across fabri
 Complex references are done segment by segment (A-070): P-05 peacock (105 x 120 mm, 23,810 stitches) sent 10 Dec; P-04 is
 superseded by it as the capability test. A-071/A-072: code-drawn art looks childish, so the owner makes flat art in ChatGPT and `trace_art.py` turns it into stitches; P-06 (ChatGPT peacock, 130 x 159 mm, 45,761 stitches; beak marked with --gold-fill) re-sent 10 Dec after A-074 (a 1.5 mm one-line satin had sewn as running stitch; previews now draw real thread width).
 P-06 Failed: rejected by the owner at the preview on 12 Dec, not sewn (A-075). P-07 (same picture, redrawn by the
-playbook method, A-076 to A-088): sewn 15 Dec, front close to the picture, thread breaks fixed in P07FULL2 (to sew). Next segments of reference 1: gold temple band, neckline scroll vine, stone panel. Artwork may carry
+playbook method, A-076 to A-088): sewn 15 Dec, front close to the picture; passed on the owner's call (A-091);
+thread-break fixes in P07FULL2 not yet sewn. Next segments of reference 1: gold temple band, neckline scroll vine, stone panel. Artwork may carry
 `inkstitch:trim_after` / `stop_after` marks; the profile still applies to those shapes.
 
 Segment 1 (done): Knowledge Base covers stitch types, density, satin widths, underlay,
